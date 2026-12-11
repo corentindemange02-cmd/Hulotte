@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hulotte">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Hulotte</title>
+<meta name="claude:search" content="Hulotte, première version d'une appli familiale : on crée sa famille, on invite l'autre parent avec un code, on photographie un mot d'école ou un ticket de caisse et l'IA remplit l'agenda partagé ou les dépenses communes. Agenda du mois avec vacances scolaires, rythme de garde, solde des dépenses, listes partagées, fiches des enfants et chouette qui change d'humeur. Style sobre noir et blanc avec une chouette.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, chaleureux, rassurant.
+   IDEA: le carnet de famille partagé, rangé par une chouette.
+   PICTURE: la carte de demain et la photo qui devient des cartes.
+   COLOUR and TYPE: blanc, encre, gris chaud, orange hulotte, une couleur douce par enfant ; Inter.
+   LAYOUT: colonne de téléphone, quatre onglets, feuilles qui montent du bas. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f11);--page:light-dark(#efeeea,#000);--soft:light-dark(#f6f5f2,#1a1a1d);--card:light-dark(#fff,#18181b);--ink:light-dark(#141414,#f3f3f3);--mut:light-dark(#6e6c68,#a3a3a8);--line:light-dark(#ecebe7,#29292d);--btn:light-dark(#141414,#f3f3f3);--onbtn:light-dark(#fff,#111);--or:#e8833a;--ork:light-dark(#a9521a,#f3a76b);--warm:light-dark(#fdf3e9,#2a1d12);--sh:light-dark(0 1px 2px rgba(20,20,20,.05),0 0 0 0 transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding:env(safe-area-inset-top) 20px calc(120px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}.mut{color:var(--mut)}.sm{font-size:13px}
+button,input,select{font:inherit;color:inherit}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border:0;border-radius:16px;background:var(--btn);color:var(--onbtn);font-weight:500;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.98)}.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm2{min-height:40px;font-size:14px;width:auto;padding:0 16px;border-radius:12px}
+.lnk{background:none;border:0;color:var(--mut);cursor:pointer;padding:8px 0;min-height:40px;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:16px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--or);outline-offset:2px}
+.card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05)}
+.tag{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;white-space:nowrap}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.up{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}.eye{transform-box:fill-box;transform-origin:center;animation:blink 3s infinite}
+@keyframes tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}.owl{transform-origin:50% 90%;animation:tilt 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="owl" viewBox="0 0 40 40"><path d="M8 14V8l6 4M32 14V8l-6 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="eye"><circle cx="14" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="21" r="2.2" fill="currentColor"/></g><g class="eye"><circle cx="26" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="2.2" fill="currentColor"/></g><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="owl-happy" viewBox="0 0 40 40"><path d="M8 14V8l6 4M32 14V8l-6 4M9.5 23.5a4.5 4.5 0 0 1 9 0M21.5 23.5a4.5 4.5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="27" r="2.2" fill="#e8833a" opacity=".35"/><circle cx="33" cy="27" r="2.2" fill="#e8833a" opacity=".35"/><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="owl-worried" viewBox="0 0 40 40"><path d="M8 15V9l6 1M32 15V9l-6 1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="15.2" cy="19.4" r="2.2" fill="currentColor"/><circle cx="27.2" cy="19.4" r="2.2" fill="currentColor"/><path d="M18 30l2-1 2 1" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 13l-1.2 2.6a1.3 1.3 0 1 0 2.4 0z" fill="#78aadc"/></symbol>
+<symbol id="owl-sleep" viewBox="0 0 40 40"><path d="M8 14V8l6 4M32 14V8l-6 4M9.5 19.5a4.5 4.5 0 0 0 9 0M21.5 19.5a4.5 4.5 0 0 0 9 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 3h3.5l-3.5 4h3.5M36.5 0h2l-2 2.4h2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="owl-proud" viewBox="0 0 40 40"><use href="#owl"/><circle cx="33" cy="30" r="4.2" fill="#e8833a"/><path d="M31.2 30.1l1.3 1.3 2.4-2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="owl-surprised" viewBox="0 0 40 40"><path d="M8 12V6l6 4M32 12V6l-6 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="21" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="21" r="1.4" fill="currentColor"/><circle cx="26" cy="21" r="1.4" fill="currentColor"/><path d="M18 29.5l2-1.5 2 1.5-2 3.5z" fill="#e8833a"/></symbol></svg>
+
+<div class="app">
+<style>
+.pg{animation:pg .35s cubic-bezier(.2,.7,.2,1) both}@keyframes pg{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.mood{display:flex;align-items:flex-end;gap:10px;margin-top:14px}.mood svg{flex:none}
+.bub{position:relative;background:var(--soft);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;font-weight:500;animation:pop .5s cubic-bezier(.3,1.5,.5,1) .2s both}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(6px);transform-origin:left bottom}to{opacity:1;transform:none}}
+.burst{position:fixed;left:50%;top:45%;z-index:50;pointer-events:none}.burst i{position:absolute;width:9px;height:9px;border-radius:50%;animation:fly 1s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes fly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.cd.hol{background:rgba(58,167,109,.10)}.cd.hol.s{background:var(--soft)}
+.holb{margin-top:12px;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(58,167,109,.10);font-size:14px}
+.slides{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:6px 4px}
+.slides h2{font-size:22px;letter-spacing:-.02em}.slides p{color:var(--mut);max-width:30ch}
+.sdots{display:flex;gap:6px;justify-content:center}.sdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.sdots i.on{background:var(--or);width:20px;border-radius:4px}
+.li{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--line);padding:4px 0}
+.li:first-of-type{border-top:0}.li label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer}
+.li.done span{color:var(--mut);text-decoration:line-through}
+.li input[type=checkbox]{appearance:none;width:22px;height:22px;min-height:0;padding:0;border-radius:7px;border:1.8px solid var(--line);flex:none;display:grid;place-items:center;cursor:pointer;transition:all .2s}
+.li input[type=checkbox]:checked{background:var(--or);border-color:var(--or)}
+.li input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.xbtn{background:none;border:0;color:var(--mut);cursor:pointer;width:36px;height:36px;font-size:18px;border-radius:10px}
+.kinfo{font-size:13px;color:var(--mut)}
+.splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:40;animation:out .5s ease 3s forwards}.splash .so{width:120px;height:120px;color:var(--ink,#141414);animation:spop .7s cubic-bezier(.34,1.56,.64,1) both,stilt 1.2s ease-in-out 1.6s both}.splash .so .eye{transform-origin:center;transform-box:fill-box;animation:sblink 3.2s .9s both}.splash .st{font-size:30px;font-weight:600;letter-spacing:-.03em;animation:sup .6s ease .7s both}.splash .sg{font-size:14px;color:#6b6b6b;text-align:center;line-height:1.4;animation:sup .6s ease 1.3s both}@keyframes spop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}@keyframes sup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes stilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}70%{transform:rotate(8deg)}}@keyframes sblink{0%,18%,24%,82%,88%,100%{transform:scaleY(1)}21%,85%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.splash,.splash *{animation-duration:.01s!important;animation-delay:0s!important}.splash{animation:out .3s ease 1s forwards!important}}
+@keyframes out{to{opacity:0;visibility:hidden}}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:20px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.kids{display:flex}.kids span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:2px solid var(--bg);margin-left:-8px}
+.ttl{font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin-top:4px}
+.sync{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.sync i{width:7px;height:7px;border-radius:50%;background:#3aa76d}
+.sync.local i{background:var(--or)}
+</style>
+<div class="splash" aria-hidden="true"><svg class="so" viewBox="0 0 40 40"><use href="#owl"/></svg><span class="st">hulotte</span><span class="sg">L’agenda des parents,<br>rangé par une chouette.</span></div>
+<div class="top"><div class="logo"><svg class="owl" width="28" height="28" aria-hidden="true"><use href="#owl"/></svg>hulotte</div><div style="display:flex;align-items:center;gap:12px"><span class="sync" id="sync"><i></i><span>…</span></span><div class="kids" id="kids"></div></div></div>
+<main id="view" aria-live="polite"></main>
+
+<style>
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px max(22px,env(safe-area-inset-bottom));z-index:10}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);min-width:58px;min-height:48px;justify-content:center;cursor:pointer}
+nav.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
+.fab{position:fixed;bottom:96px;left:50%;transform:translateX(150px);width:56px;height:56px;border-radius:18px;background:var(--btn);color:var(--onbtn);border:0;display:grid;place-items:center;z-index:11;box-shadow:0 10px 24px rgba(0,0,0,.18);cursor:pointer}
+@media(max-width:430px){.fab{left:auto;right:18px;transform:none}}
+.toast{position:fixed;left:50%;bottom:166px;transform:translateX(-50%);background:var(--btn);color:var(--onbtn);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:500;z-index:45;display:flex;align-items:center;gap:8px;animation:up .4s both;width:max-content;max-width:min(90vw,390px)}.toast svg{flex:none}
+</style>
+<nav class="tabs" id="tabs" aria-label="Navigation" hidden>
+<button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v9H4z"/></svg>Aujourd'hui</button>
+<button data-tab="agenda"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agenda</button>
+<button data-tab="money"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Dépenses</button>
+<button data-tab="lists"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Listes</button>
+<button data-tab="family"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5M15 15.5c2.5 0 4.5 1.2 5.5 3.5"/></svg>Famille</button>
+</nav>
+<button class="fab" id="fab" aria-label="Photographier un mot ou un ticket" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<input id="pic" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
+<div id="sheet"></div><div id="toast"></div>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:18px}
+.wd{background:none;border:0;border-radius:14px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.wd small{font-size:11px;color:var(--mut)}.wd b{font-size:16px;font-weight:600;width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+.wd.today b{background:var(--btn);color:var(--onbtn)}.wd.sel{background:var(--soft)}
+.dots{display:flex;gap:3px;height:5px}.dots i{width:5px;height:5px;border-radius:50%}
+.tmr{margin-top:16px;border-radius:24px;padding:18px;background:var(--warm);display:flex;flex-direction:column;gap:12px}
+.tmr h2{font-size:13px;font-weight:600;color:var(--ork)}
+.pill{font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--card);color:var(--ork);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--or)}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.chk label{display:flex;align-items:center;gap:12px;font-size:15px;padding:9px 12px;background:var(--card);border-radius:12px;cursor:pointer;min-height:44px}
+.chk input{appearance:none;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:1.8px solid var(--line);margin:0;flex:none;display:grid;place-items:center;cursor:pointer;transition:all .25s}
+.chk input:checked{background:var(--or);border-color:var(--or)}
+.chk input:checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.chk label.done{opacity:.55}.chk label.done span{text-decoration:line-through}
+.prog{height:4px;border-radius:4px;background:rgba(232,131,58,.18);overflow:hidden}.prog div{height:100%;background:var(--or);transition:width .5s}
+.sec{padding-top:24px}.sec .hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;gap:10px}
+.sec h2{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.list{display:flex;flex-direction:column;gap:10px}
+.ev{display:flex;gap:12px;align-items:flex-start;animation:up .4s both}
+.day{width:44px;flex:none;text-align:center;border-radius:12px;padding:6px 0;font-size:11px;line-height:1.2}.day b{display:block;font-size:19px;font-weight:600}
+.ev h3{font-size:16px;font-weight:600}.meta{font-size:13px;color:var(--mut)}
+.rem{font-size:12px;color:var(--ork);margin-top:3px}
+.acts{display:flex;gap:14px;margin-top:6px;font-size:13px;flex-wrap:wrap}
+.acts a,.acts button{color:var(--mut);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none;font-size:13px}
+.empty{padding:24px 18px;text-align:center;color:var(--mut);font-size:15px;background:var(--soft);border-radius:18px}
+.banner{margin-top:16px;display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--soft);font-size:14px}
+</style>
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px}
+.cal .h{font-size:11px;color:var(--mut);text-align:center;padding:4px 0}
+.cd{aspect-ratio:1/1.1;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;gap:3px;cursor:pointer;font-size:14px;position:relative}
+.cd.o{color:var(--mut);opacity:.45}.cd.t span{background:var(--btn);color:var(--onbtn)}.cd.s{background:var(--soft)}
+.cd span{width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.cd .cus{position:absolute;bottom:3px;left:20%;right:20%;height:3px;border-radius:2px}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.mhd button{width:40px;height:40px;border-radius:12px;border:0;background:var(--soft);cursor:pointer;font-size:18px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:10px;height:4px;border-radius:2px;margin-right:6px;vertical-align:2px}
+</style>
+<style>
+.bal{margin-top:18px;border-radius:24px;padding:20px;background:var(--warm);display:flex;flex-direction:column;gap:6px}
+.bal b{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.exp{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.amt{font-weight:600;white-space:nowrap}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;border:0;background:none;border-radius:10px;min-height:38px;cursor:pointer;font-size:14px}.seg button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.fam{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+.code{font-size:28px;font-weight:700;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sw input{appearance:none;width:46px;height:28px;min-height:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;padding:0;border:0;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked{background:var(--or)}.sw input:checked::after{transform:translateX(18px)}
+.plan{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+</style>
+<style>
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(10,10,10,.35);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.sheet>div{width:100%;max-width:430px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 20px 28px;display:flex;flex-direction:column;gap:14px;animation:slide .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{transform:translateY(100%)}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
+.shot{position:relative;border-radius:16px;overflow:hidden;background:var(--soft)}.shot img{display:block;width:100%;max-height:220px;object-fit:cover}
+.shot .note{padding:14px;font-size:14px;white-space:pre-line;color:var(--mut)}
+.scan::after{content:"";position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(180deg,rgba(232,131,58,0),rgba(232,131,58,.35));border-bottom:2px solid var(--or);animation:scan 1.6s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes scan{to{top:100%}}
+.think{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500}
+.err{color:#c0362c;font-size:14px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-weight:500;font-size:14px;text-align:center}
+.choice small{font-weight:400;color:var(--mut);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:38px;padding:0 14px;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+</style>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const J=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const longDate=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const cap=s=>s.replace(/^./,c=>c.toUpperCase());
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const now=()=>new Date();const TODAY=()=>ymd(now());const TMR=()=>ymd(add(now(),1));
+const PAL=[['#ece6fb','#5b3fb0'],['#dff3f0','#16736a'],['#fde7dc','#a2461c'],['#e4eefc','#2459a6'],['#fbe7ef','#9c2c5c']];
+const PALD=[['#2d2547','#c9b8ff'],['#163330','#8fe0d4'],['#3a2216','#f7b08a'],['#1c2a40','#a9c8f5'],['#3a1a28','#f4a9c6']];
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)};
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- état ---------- */
+let me=ls.get('h.me',null);            // {name, family}
+let fam=null,events=[],expenses=[],lists=[];
+let mode='local',db=null,sample=null,tab='home',selDay=null,calMonth=null;
+const kidCol=name=>{if(!fam||!name)return (isDark()?PALD:PAL)[3];const i=(fam.kids||[]).findIndex(k=>k.name.toLowerCase()===String(name).toLowerCase());return (isDark()?PALD:PAL)[i<0?3:(fam.kids[i].c??i)%5]};
+const parents=()=>(fam&&fam.parents&&fam.parents.length?fam.parents:[me?.name||'Moi']);
+
+/* ---------- stockage : base partagée ou local ---------- */
+const L={fam:c=>ls.get('h.fam.'+c,null),ev:c=>ls.get('h.ev.'+c,[]),ex:c=>ls.get('h.ex.'+c,[]),li:c=>ls.get('h.li.'+c,[])};
+const store={
+ async setFam(f){fam=f;if(mode==='db'){await db.doc('families/'+me.family).set(f)}else{ls.set('h.fam.'+me.family,f)}render()},
+ async putEv(e){if(mode==='db'){const{id,...r}=e;await db.doc('families/'+me.family+'/events/'+id).set(r)}else{events=[...events.filter(x=>x.id!==e.id),e];ls.set('h.ev.'+me.family,events);render()}},
+ async delEv(id){if(mode==='db'){await db.doc('families/'+me.family+'/events/'+id).delete()}else{events=events.filter(x=>x.id!==id);ls.set('h.ev.'+me.family,events);render()}},
+ async putEx(e){if(mode==='db'){const{id,...r}=e;await db.doc('families/'+me.family+'/expenses/'+id).set(r)}else{expenses=[...expenses.filter(x=>x.id!==e.id),e];ls.set('h.ex.'+me.family,expenses);render()}},
+ async putList(e){if(mode==='db'){const{id,...r}=e;await db.doc('families/'+me.family+'/lists/'+id).set(r)}else{lists=[...lists.filter(x=>x.id!==e.id),e];ls.set('h.li.'+me.family,lists);render()}},
+ async delList(id){if(mode==='db'){await db.doc('families/'+me.family+'/lists/'+id).delete()}else{lists=lists.filter(x=>x.id!==id);ls.set('h.li.'+me.family,lists);render()}},
+ async delEx(id){if(mode==='db'){await db.doc('families/'+me.family+'/expenses/'+id).delete()}else{expenses=expenses.filter(x=>x.id!==id);ls.set('h.ex.'+me.family,expenses);render()}}
+};
+const safe=async(p,msg)=>{try{await p}catch(e){toast(msg||"L'enregistrement a échoué. Réessayez.")}};
+let unsubs=[];
+function listen(){
+ unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+ if(!me)return;
+ if(mode!=='db'){fam=L.fam(me.family);events=L.ev(me.family);expenses=L.ex(me.family);lists=L.li(me.family);render();return}
+ const base='families/'+me.family;
+ const t=setTimeout(()=>{if(!fam){$('view').innerHTML='<p class="empty" style="margin-top:30px">La connexion est lente. Vos données arrivent dès que possible.</p>'}},10000);
+ unsubs.push(db.doc(base).onSnapshot(s=>{clearTimeout(t);if(s.exists){fam={...s.data()}}else if(!s.metadata?.fromCache){fam=null}render()},()=>{clearTimeout(t);toast('Impossible de lire la famille.')}));
+ unsubs.push(db.collection(base+'/events').onSnapshot(s=>{events=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
+ unsubs.push(db.collection(base+'/lists').onSnapshot(s=>{lists=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
+ unsubs.push(db.collection(base+'/expenses').onSnapshot(s=>{expenses=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
+}
+function setSync(){$('sync').className='sync'+(mode==='db'?'':' local');$('sync').lastElementChild.textContent=mode==='db'?'Synchronisé':'Sur ce téléphone'}
+
+/* ---------- utilitaires d'affichage ---------- */
+function toast(m,sym){$('toast').innerHTML=`<div class="toast"><svg class="owl" width="20" height="20" aria-hidden="true"><use href="#${sym||'owl'}"/></svg>${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>{$('toast').innerHTML=''},2600)}
+function celebrate(){const b=document.createElement('div');b.className='burst';b.setAttribute('aria-hidden','true');const cs=['#e8833a','#5b8def','#3aa76d','#d4537e','#f2c14e'];
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=90+Math.random()*70,x=document.createElement('i');x.style.background=cs[i%5];x.style.setProperty('--x',Math.cos(a)*r+'px');x.style.setProperty('--y',Math.sin(a)*r+'px');b.appendChild(x)}
+ document.body.appendChild(b);setTimeout(()=>b.remove(),1100);toast('Tout est prêt pour demain !','owl-proud')}
+const HOL={A:[['Vacances de Noël','2026-12-19','2027-01-04'],["Vacances d'hiver",'2027-02-13','2027-03-01'],['Vacances de printemps','2027-04-10','2027-04-26'],["Vacances d'été",'2027-07-03','2027-09-01']],
+ B:[['Vacances de Noël','2026-12-19','2027-01-04'],["Vacances d'hiver",'2027-02-20','2027-03-08'],['Vacances de printemps','2027-04-17','2027-05-03'],["Vacances d'été",'2027-07-03','2027-09-01']],
+ C:[['Vacances de Noël','2026-12-19','2027-01-04'],["Vacances d'hiver",'2027-02-06','2027-02-22'],['Vacances de printemps','2027-04-03','2027-04-19'],["Vacances d'été",'2027-07-03','2027-09-01']]};
+const holOf=k=>{const z=fam?.zone;if(!z||!HOL[z])return null;return HOL[z].find(h=>k>=h[1]&&k<h[2])?.[0]||null};
+const nextHol=()=>{const z=fam?.zone;if(!z||!HOL[z])return null;return HOL[z].find(h=>h[2]>TODAY())||null};
+function moodNow(){const tm=events.filter(e=>e.date===TMR());let todo=0;tm.forEach(e=>todo+=(e.prepare||[]).length-(e.done||[]).length);
+ const wk=events.filter(e=>e.date>=TODAY()&&e.date<=ymd(add(now(),7)));const h=now().getHours();
+ if(todo>0&&h>=17)return['owl-worried',`Il reste ${todo} chose${todo>1?'s':''} à préparer pour demain.`];
+ if(todo>0)return['owl',`${todo} chose${todo>1?'s':''} à préparer pour demain. Je vous le rappelle à ${fam?.remind??20} h.`];
+ if(tm.length)return['owl-happy','Tout est prêt pour demain. Bravo !'];
+ if(!wk.length)return['owl-sleep','Semaine calme. Je veille quand même.'];
+ return['owl-happy',`${wk.length} événement${wk.length>1?'s':''} cette semaine, tout est sous contrôle.`]}
+let sheetBusy=false;
+const closeSheet=()=>{if(!sheetBusy)$('sheet').innerHTML=''};
+function sheet(inner,label){$('sheet').innerHTML=`<div class="sheet" id="bd"><div role="dialog" aria-modal="true" aria-label="${esc(label||'Fenêtre')}"><span class="grab"></span>${inner}</div></div>`;$('bd').onclick=e=>{if(e.target.id==='bd')closeSheet()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+const timeTxt=t=>t?t.replace(':',' h '):'';
+function custodyOf(dateStr){
+ if(!fam||!fam.custody||!fam.custody.on||parents().length<2)return null;
+ const d=parse(dateStr),wd=d.getDay();if(wd!==0&&wd!==6)return null;
+ const sat=wd===6?d:add(d,-1);const start=parse(fam.custody.start);
+ const weeks=Math.round((sat-start)/(7*864e5));return parents()[((weeks%2)+2)%2===0?fam.custody.first:1-fam.custody.first];
+}
+const parCol=p=>parents().indexOf(p)===0?'#5b8def':'#e8833a';
+function gcal(ev){
+ const d=parse(ev.date),f=x=>ymd(x).replace(/-/g,'');let dates;
+ if(ev.time){const[H,M]=ev.time.split(':').map(Number);const s=new Date(d);s.setHours(H,M);const e=new Date(s.getTime()+36e5);const g=x=>f(x)+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';dates=g(s)+'/'+g(e)}else dates=f(d)+'/'+f(add(d,1));
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ev.title+(ev.child?' ('+ev.child+')':''))+'&dates='+dates+'&details='+encodeURIComponent((ev.prepare||[]).length?'À préparer : '+ev.prepare.join(', '):'');
+}
+const sorted=()=>events.filter(e=>e.date>=TODAY()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+function evCard(ev,actions=true,delay=0){
+ const d=parse(ev.date),[bg,fg]=kidCol(ev.child);const rd=add(d,-1);const h=fam?.remind??20;
+ const rem=ev.date===TODAY()?"C'est aujourd'hui":ev.date===TMR()?`Rappel ce soir à ${h} h`:`Rappel ${J[rd.getDay()]} ${rd.getDate()} à ${h} h`;
+ return `<div class="card ev" style="animation-delay:${delay}s"><div class="day" style="background:${bg};color:${fg}">${J[d.getDay()]}<b>${d.getDate()}</b></div><div style="flex:1;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3>${esc(ev.title)}</h3>${ev.child?`<span class="tag" style="background:${bg};color:${fg}">${esc(ev.child)}</span>`:''}</div>
+${ev.time||ev.place?`<span class="meta">${esc([timeTxt(ev.time),ev.place].filter(Boolean).join(' · '))}</span>`:''}
+${(ev.prepare||[]).length?`<span class="meta">À préparer : ${esc(ev.prepare.join(', '))}</span>`:''}
+<span class="rem">${rem}</span>
+${actions?`<div class="acts"><a href="${gcal(ev)}" target="_blank" rel="noopener">Google Agenda ↗</a><button type="button" data-edit="${esc(ev.id)}">Modifier</button><button type="button" data-del="${esc(ev.id)}">Supprimer</button></div>`:''}
+</div></div>`;
+}
+
+/* ---------- vues ---------- */
+function vOnboard(){
+ $('tabs').hidden=true;$('fab').hidden=true;
+ return `<div class="up" style="padding-top:34px;display:flex;flex-direction:column;gap:22px">
+<div><h1 class="ttl">Bienvenue sur Hulotte</h1><p class="mut" style="margin-top:8px">Photographiez le mot de l'école : Hulotte remplit l'agenda de la famille et prévient les deux parents la veille.</p></div>
+<div class="choice"><button type="button" id="obNew"><svg width="34" height="34" aria-hidden="true"><use href="#owl"/></svg>Créer ma famille<small>Je suis le premier parent</small></button>
+<button type="button" id="obJoin"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Rejoindre<small>J'ai un code de famille</small></button></div>
+<p class="sm mut">${mode==='db'?'Vos données sont enregistrées en ligne et partagées avec les membres de la famille.':"Version de test : vos données restent sur ce téléphone. Le partage avec l'autre parent arrive avec la version complète."}</p></div>`;
+}
+function vHome(){
+ const tm=events.filter(e=>e.date===TMR());let tot=0,todo=0;tm.forEach(e=>{tot+=(e.prepare||[]).length;todo+=(e.prepare||[]).length-(e.done||[]).length});
+ let w='';for(let n=0;n<7;n++){const d=add(now(),n),k=ymd(d),es=events.filter(e=>e.date===k);const c=custodyOf(k);
+  w+=`<button type="button" class="wd ${n===0?'today':''} ${selDay===k?'sel':''}" data-day="${k}" aria-pressed="${selDay===k}" aria-label="${esc(longDate(d))}, ${es.length} événement${es.length>1?'s':''}"><small>${J[d.getDay()]}</small><b>${d.getDate()}</b><span class="dots">${es.slice(0,3).map(e=>`<i style="background:${kidCol(e.child)[1]}"></i>`).join('')}${c?`<i style="background:${parCol(c)};width:10px;border-radius:2px"></i>`:''}</span></button>`}
+ const tc=custodyOf(TMR());
+ const tmrCard=tm.length?`<section class="tmr up"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Demain · ${esc(longDate(add(now(),1)))}</h2><span class="pill"><i></i>${fam?.remind??20} h</span></div>${tm.map(ev=>`<div style="display:flex;flex-direction:column;gap:8px"><div><h3 style="font-size:20px;font-weight:600;letter-spacing:-.02em">${esc(ev.title)}</h3><span class="meta">${esc([ev.child,timeTxt(ev.time),ev.place].filter(Boolean).join(' · '))}</span></div>${(ev.prepare||[]).length?`<ul class="chk">${ev.prepare.map((p,j)=>{const dn=(ev.done||[]).includes(j);return `<li><label class="${dn?'done':''}"><input type="checkbox" data-ev="${esc(ev.id)}" data-j="${j}" ${dn?'checked':''}><span>${esc(p)}</span></label></li>`}).join('')}</ul>`:''}</div>`).join('')}${tot?`<div class="prog" aria-hidden="true"><div style="width:${Math.round((tot-todo)/tot*100)}%"></div></div><span class="sm" style="color:var(--ork)">${todo?`${tot-todo} sur ${tot} prêt${tot-todo>1?'s':''}.`:'Tout est prêt. Bonne soirée !'}</span>`:''}${tc?`<span class="sm mut">Ce week-end, les enfants sont chez ${esc(tc)}.</span>`:''}</section>`:`<section class="tmr up"><h2>Demain</h2><p style="font-size:17px;font-weight:500">Rien de prévu. Profitez-en.</p>${tc?`<span class="sm mut">Les enfants sont chez ${esc(tc)}.</span>`:''}</section>`;
+ const list=selDay?events.filter(e=>e.date===selDay):sorted();
+ const h=now().getHours();
+ return `<div class="up" style="padding-top:20px"><span class="sm mut">${esc(cap(longDate(now())))}</span><h1 class="ttl">${h<18?'Bonjour':'Bonsoir'} ${esc(me.name)}</h1><p class="mut" style="margin-top:4px">${todo?`${todo} chose${todo>1?'s':''} à préparer pour demain.`:tm.length?'Tout est prêt pour demain.':`${sorted().length} événement${sorted().length>1?'s':''} à venir.`}</p></div>
+<div class="mood"><svg class="owl" width="52" height="52" aria-hidden="true"><use href="#${moodNow()[0]}"/></svg><p class="bub">${esc(moodNow()[1])}</p></div>
+<div class="week" role="group" aria-label="Cette semaine">${w}</div>${(()=>{const hn=holOf(TODAY());if(hn)return `<p class="holb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa76d" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>C'est ${esc(hn.replace('Vacances','les vacances'))} !</p>`;const nh=nextHol();if(nh){const dd=Math.round((parse(nh[1])-parse(TODAY()))/864e5);if(dd>0&&dd<=21)return `<p class="holb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa76d" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>${esc(nh[0])} dans ${dd} jour${dd>1?'s':''}.</p>`}return ''})()}${tmrCard}
+<button class="btn up" type="button" data-photo="note" style="margin-top:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photographier un mot</button>
+<div class="row" style="justify-content:center;gap:18px"><button class="lnk" type="button" id="demo">Essayer avec un mot d'exemple</button><button class="lnk" type="button" data-new="ev">Ajouter à la main</button></div>
+<section class="sec"><div class="hd"><h2>${selDay?esc(cap(longDate(parse(selDay)))):'À venir'}</h2>${selDay?'<button class="lnk" type="button" id="clrDay">Tout voir</button>':''}</div><div class="list">${list.length?list.map((e,i)=>evCard(e,true,i*.05)).join(''):`<div class="empty">${selDay?'Rien ce jour-là.':`Photographiez un mot de l'école : Hulotte s'occupe du reste.<br><button class="btn sm2 ghost" type="button" id="seed" style="margin:12px auto 0">Remplir avec des exemples</button>`}</div>`}</div></section>`;
+}
+function vAgenda(){
+ const m=calMonth||new Date(now().getFullYear(),now().getMonth(),1);
+ const first=new Date(m.getFullYear(),m.getMonth(),1);const off=(first.getDay()+6)%7;let cells='';
+ ['L','M','M','J','V','S','D'].forEach(x=>cells+=`<div class="h">${x}</div>`);
+ for(let i=0;i<42;i++){const d=add(first,i-off),k=ymd(d),es=events.filter(e=>e.date===k),c=custodyOf(k);
+  const hl=holOf(k);cells+=`<button type="button" class="cd ${hl?'hol':''} ${d.getMonth()!==m.getMonth()?'o':''} ${k===TODAY()?'t':''} ${selDay===k?'s':''}" data-cday="${k}" aria-label="${esc(longDate(d))}, ${es.length} événement${es.length>1?'s':''}${c?', chez '+esc(c):''}${hl?', '+esc(hl):''}"><span>${d.getDate()}</span><span class="dots" style="width:auto;height:5px">${es.slice(0,3).map(e=>`<i style="background:${kidCol(e.child)[1]}"></i>`).join('')}</span>${c?`<i class="cus" style="background:${parCol(c)}"></i>`:''}</button>`}
+ const sd=selDay||TODAY();const list=events.filter(e=>e.date===sd).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ const leg=`<div class="legend">${fam?.custody?.on&&parents().length>1?parents().map(p=>`<span><i style="background:${parCol(p)}"></i>Week-end chez ${esc(p)}</span>`).join(''):''}${fam?.zone?`<span><i style="background:rgba(58,167,109,.35);height:8px"></i>Vacances zone ${esc(fam.zone)}</span>`:''}</div>`;
+ return `<div class="up" style="padding-top:20px"><h1 class="ttl">Agenda</h1></div>
+<div class="mhd"><button type="button" id="mPrev" aria-label="Mois précédent">‹</button><b style="font-size:17px">${cap(MOIS[m.getMonth()])} ${m.getFullYear()}</b><button type="button" id="mNext" aria-label="Mois suivant">›</button></div>
+<div class="cal">${cells}</div>${leg}
+<section class="sec"><div class="hd"><h2>${esc(cap(longDate(parse(sd))))}</h2><button class="btn sm2 ghost" type="button" data-new="ev" data-date="${sd}">+ Ajouter</button></div>${holOf(sd)?`<p class="sm" style="margin-bottom:6px;color:#2f8a5a">${esc(holOf(sd))}</p>`:''}${custodyOf(sd)?`<p class="sm mut" style="margin-bottom:10px">Les enfants sont chez ${esc(custodyOf(sd))}.</p>`:''}<div class="list">${list.length?list.map(e=>evCard(e)).join(''):'<p class="empty">Rien ce jour-là.</p>'}</div></section>`;
+}
+function balance(){
+ const P=parents();if(P.length<2)return null;const sp=(fam?.split??50)/100;let net=0;
+ expenses.filter(e=>!e.settled).forEach(e=>{const a=Number(e.amount)||0;if(e.paidBy===P[0])net+=a*(1-sp);else if(e.paidBy===P[1])net-=a*sp});
+ return {net,from:net>0?P[1]:P[0],to:net>0?P[0]:P[1]};
+}
+function vMoney(){
+ const P=parents(),b=balance();const open=expenses.filter(e=>!e.settled).sort((a,b)=>b.date.localeCompare(a.date));const done=expenses.filter(e=>e.settled).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+ const tot=open.reduce((s,e)=>s+(Number(e.amount)||0),0);
+ const item=e=>{const[bg,fg]=kidCol(e.child);const d=parse(e.date);return `<div class="card exp"><div style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">${esc(e.label)}</b><span class="meta">${J[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} · payé par ${esc(e.paidBy)}${e.child?` · <span class="tag" style="background:${bg};color:${fg}">${esc(e.child)}</span>`:''}</span><div class="acts"><button type="button" data-xedit="${esc(e.id)}">Modifier</button><button type="button" data-xdel="${esc(e.id)}">Supprimer</button></div></div><span class="amt">${eur(Number(e.amount)||0)}</span></div>`};
+ return `<div class="up" style="padding-top:20px"><h1 class="ttl">Dépenses</h1><p class="mut" style="margin-top:4px">Les frais des enfants, partagés entre les parents.</p></div>
+${b?`<section class="bal up"><span class="sm" style="color:var(--ork);font-weight:600">Solde · répartition ${fam?.split??50} / ${100-(fam?.split??50)}</span>${Math.abs(b.net)<0.01?`<b>Vous êtes à jour</b><span class="meta">Personne ne doit rien à personne.</span>`:`<b>${esc(b.from)} doit ${eur(Math.abs(b.net))}</b><span class="meta">à ${esc(b.to)}, sur ${open.length} dépense${open.length>1?'s':''} (${eur(tot)} au total).</span><button class="btn sm2" type="button" id="settle" style="margin-top:8px;align-self:flex-start">Marquer comme réglé</button>`}</section>`:`<p class="banner">Invitez l'autre parent dans l'onglet Famille pour partager les dépenses et voir le solde.</p>`}
+<button class="btn up" type="button" data-photo="ticket" style="margin-top:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photographier un ticket</button>
+<div class="row" style="justify-content:center"><button class="lnk" type="button" data-new="ex">Ajouter à la main</button></div>
+<section class="sec"><div class="hd"><h2>À régler</h2></div><div class="list">${open.length?open.map(item).join(''):'<p class="empty">Aucune dépense en attente.</p>'}</div></section>
+${done.length?`<section class="sec"><div class="hd"><h2>Déjà réglées</h2></div><div class="list" style="opacity:.6">${done.map(item).join('')}</div></section>`:''}`;
+}
+function vLists(){
+ const ls2=[...lists].sort((a,b)=>(a.created||'').localeCompare(b.created||''));
+ return `<div class="up" style="padding-top:20px"><h1 class="ttl">Listes</h1><p class="mut" style="margin-top:4px">Partagées avec toute la famille, cochées en direct.</p></div>
+${ls2.length?ls2.map(l=>{const it=l.items||[];const dn=it.filter(x=>x.d).length;return `<section class="card up" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="font-size:17px">${esc(l.name)}</h2><span class="sm mut">${dn}/${it.length}</span></div>
+<div style="margin-top:6px">${it.map((x,j)=>`<div class="li ${x.d?'done':''}"><label><input type="checkbox" data-li="${esc(l.id)}" data-j="${j}" ${x.d?'checked':''}><span>${esc(x.t)}</span></label><button class="xbtn" type="button" data-lix="${esc(l.id)}" data-j="${j}" aria-label="Retirer ${esc(x.t)}">×</button></div>`).join('')}</div>
+<form class="row" data-ladd="${esc(l.id)}" style="margin-top:8px"><label style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" for="la-${esc(l.id)}">Ajouter à ${esc(l.name)}</label><input id="la-${esc(l.id)}" placeholder="Ajouter…" maxlength="60" autocomplete="off"><button class="btn sm2" type="submit">+</button></form>
+<div class="acts">${dn?`<button type="button" data-lclr="${esc(l.id)}">Effacer les éléments cochés</button>`:''}<button type="button" data-ldel="${esc(l.id)}">Supprimer la liste</button></div></section>`}).join(''):`<div class="empty up" style="margin-top:16px">Aucune liste pour l'instant.</div>`}
+<section class="sec"><div class="hd"><h2>Nouvelle liste</h2></div><div class="chips">${['Courses','Sac de piscine','Valise des vacances','Fournitures scolaires'].map(n=>`<button type="button" data-lnew="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" data-lnew="">Autre…</button></div></section>`;
+}
+function vFamily(){
+ const P=parents();const c=fam?.custody||{on:false};
+ return `<div class="up" style="padding-top:20px"><h1 class="ttl">${esc(fam?.name||'Famille')}</h1></div>
+<section class="sec"><div class="hd"><h2>Parents</h2></div><div class="card fam">${P.map(p=>`<div class="row"><span class="tag" style="background:var(--soft);font-size:14px;padding:6px 12px">${esc(p)}${p===me.name?' (vous)':''}</span></div>`).join('')}
+${P.length<2?`<p class="sm mut">Invitez l'autre parent : il ouvre Hulotte, choisit « Rejoindre » et tape ce code.</p>`:''}<div class="row" style="justify-content:space-between"><span class="code">${esc(me.family)}</span><button class="btn sm2 ghost" type="button" id="copy">Copier le code</button></div>${mode!=='db'?'<p class="sm" style="color:var(--ork)">Le partage ne marche pas hors ligne : le code ne sert que sur ce téléphone.</p>':''}</div></section>
+<section class="sec"><div class="hd"><h2>Enfants</h2></div><div class="card fam">${(fam?.kids||[]).map((k,i)=>{const[bg,fg]=kidCol(k.name);return `<div class="row" style="justify-content:space-between"><div style="display:flex;flex-direction:column;gap:3px"><span class="tag" style="background:${bg};color:${fg};font-size:14px;padding:6px 12px;align-self:flex-start">${esc(k.name)}</span>${(()=>{const f=k.info||{};const t=[f.classe,f.taille&&('taille '+f.taille),f.pointure&&('pointure '+f.pointure),f.allergies&&('allergies : '+f.allergies)].filter(Boolean).join(' · ');return t?`<span class="kinfo">${esc(t)}</span>`:''})()}</div><div class="row" style="gap:12px"><button class="lnk" type="button" data-kinfo="${i}">Fiche</button><button class="lnk" type="button" data-kdel="${i}">Retirer</button></div></div>`}).join('')}
+<form class="row" id="kidF"><label for="kidN" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Prénom de l'enfant</label><input id="kidN" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="btn sm2" type="submit">Ajouter</button></form></div></section>
+<section class="sec"><div class="hd"><h2>Garde partagée</h2></div><div class="card fam"><label class="sw"><span>Un week-end sur deux</span><input type="checkbox" id="cusOn" ${c.on?'checked':''} ${P.length<2?'disabled':''}></label>
+${P.length<2?'<p class="sm mut">Disponible quand les deux parents sont dans la famille.</p>':c.on?`<label class="f">Ce week-end, les enfants sont chez<select id="cusFirst">${P.map((p,i)=>`<option value="${i}" ${(()=>{const sat=add(now(),(6-now().getDay()+7)%7);return custodyOf(ymd(sat))===p})()?'selected':''}>${esc(p)}</option>`).join('')}</select></label><p class="sm mut">Les week-ends apparaissent en couleur dans l'agenda, et chaque événement indique chez qui sont les enfants.</p>`:''}</div></section>
+<section class="sec"><div class="hd"><h2>Réglages</h2></div><div class="card fam">
+<label class="f">Zone de vacances scolaires<select id="zoneS"><option value="">Aucune</option>${['A','B','C'].map(z=>`<option value="${z}" ${fam?.zone===z?'selected':''}>Zone ${z}</option>`).join('')}</select></label><p class="sm mut" style="margin-top:-4px">Zone A : Lyon, Bordeaux, Grenoble… · Zone B : Lille, Nantes, Marseille… · Zone C : Paris, Créteil, Versailles, Toulouse, Montpellier.</p>
+<label class="f">Heure du rappel la veille<select id="remH">${[18,19,20,21].map(h=>`<option value="${h}" ${(fam?.remind??20)===h?'selected':''}>${h} h</option>`).join('')}</select></label>
+${P.length>1?`<label class="f">Répartition des dépenses (${esc(P[0])} / ${esc(P[1])})<select id="splitS">${[50,60,40,70,30].map(v=>`<option value="${v}" ${(fam?.split??50)===v?'selected':''}>${v} / ${100-v}</option>`).join('')}</select></label>`:''}
+<p class="sm mut">Les rappels s'affichent dans l'appli. Les notifications sur le téléphone arriveront avec la version installable.</p></div></section>
+<section class="sec"><div class="hd"><h2>Abonnement</h2></div><div class="card"><div class="plan" style="border-top:0"><span><b>Fondateur</b><br><span class="sm mut">Prix bloqué à vie</span></span><span class="amt">2,99 € / mois</span></div><div class="plan"><span><b>Famille</b><br><span class="sm mut">Les deux parents</span></span><span class="amt">4,99 € / mois</span></div><div class="plan"><span><b>Premium</b><br><span class="sm mut">Nounou, grands-parents, garde partagée</span></span><span class="amt">7,49 € / mois</span></div><p class="sm mut" style="margin-top:8px">Prix en annuel. Version de test : rien n'est facturé.</p></div></section>
+<section class="sec"><div class="card" style="display:flex;gap:12px;align-items:center"><svg width="30" height="30" class="owl" aria-hidden="true"><use href="#owl"/></svg><div><b>Parrainage</b><p class="sm mut">Un mois offert pour vous et pour chaque famille invitée, dès la sortie.</p></div></div></section>
+<div style="padding-top:20px;display:flex;flex-direction:column;align-items:flex-start"><button class="lnk" type="button" id="tuto">Revoir la présentation</button>${events.some(e=>e.ex)||expenses.some(e=>e.ex)||lists.some(e=>e.ex)?'<button class="lnk" type="button" id="unseed">Effacer les exemples</button>':'<button class="lnk" type="button" id="seed">Remplir avec des exemples</button>'}<button class="lnk" type="button" id="leave">Quitter cette famille sur ce téléphone</button></div>`;
+}
+function render(){
+ setSync();
+ if(!me){$('view').innerHTML=vOnboard();return}
+ if(!fam){$('view').innerHTML='<p class="empty" style="margin-top:30px">Chargement de la famille…</p>';return}
+ $('tabs').hidden=false;$('fab').hidden=false;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
+ $('kids').innerHTML=(fam.kids||[]).slice(0,3).map(k=>{const[bg,fg]=kidCol(k.name);return `<span style="background:${bg};color:${fg}" title="${esc(k.name)}">${esc(k.name[0]||'?')}</span>`}).join('');
+ const y=scrollY;$('view').innerHTML=tab==='home'?vHome():tab==='agenda'?vAgenda():tab==='money'?vMoney():tab==='lists'?vLists():vFamily();
+ $('view').classList.toggle('pg',!!render.anim);if(render.anim){void $('view').offsetWidth}render.anim=false;
+ if(render.keep){scrollTo(0,y)}render.keep=false;
+}
+
+/* ---------- formulaires ---------- */
+function onboardNew(){
+ sheet(`<h2 style="font-size:20px">Créer ma famille</h2>
+<form id="obF" style="display:flex;flex-direction:column;gap:14px"><label class="f">Votre prénom<input id="obMe" maxlength="20" required autocomplete="given-name" placeholder="Sarah"></label>
+<label class="f">Nom de la famille<input id="obFam" maxlength="30" placeholder="Famille Martin"></label>
+<label class="f">Prénoms des enfants, séparés par des virgules<input id="obKids" maxlength="80" placeholder="Léa, Tom"></label>
+<p class="err" id="obE"></p><button class="btn" type="submit">Créer</button></form>`,'Créer ma famille');
+ $('obF').onsubmit=async e=>{e.preventDefault();const n=$('obMe').value.trim();if(!n){$('obE').textContent='Indiquez votre prénom.';return}
+  const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  const kids=$('obKids').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,6).map((name,i)=>({name:name.slice(0,20),c:i}));
+  me={name:n.slice(0,20),family:code};const f={name:$('obFam').value.trim().slice(0,30)||'Ma famille',parents:[me.name],kids,remind:20,split:50,custody:{on:false},created:TODAY()};
+  try{if(mode==='db')await db.doc('families/'+code).set(f);else ls.set('h.fam.'+code,f)}catch(err){$('obE').textContent="La création a échoué. Réessayez.";me=null;return}
+  ls.set('h.me',me);fam=f;closeSheet();listen();render();setTimeout(()=>tutorial(0),400)};
+}
+function onboardJoin(){
+ sheet(`<h2 style="font-size:20px">Rejoindre une famille</h2>
+<form id="jF" style="display:flex;flex-direction:column;gap:14px"><label class="f">Votre prénom<input id="jMe" maxlength="20" required autocomplete="given-name" placeholder="Julien"></label>
+<label class="f">Code de la famille<input id="jCode" maxlength="6" required autocapitalize="characters" placeholder="ABC234" style="letter-spacing:.2em;text-transform:uppercase"></label>
+<p class="err" id="jE"></p><button class="btn" type="submit">Rejoindre</button></form>`,'Rejoindre une famille');
+ $('jF').onsubmit=async e=>{e.preventDefault();const n=$('jMe').value.trim(),c=$('jCode').value.trim().toUpperCase();
+  if(!n||c.length!==6){$('jE').textContent='Indiquez votre prénom et le code à 6 caractères.';return}
+  if(mode!=='db'){$('jE').textContent="Le partage entre parents arrive avec la version complète. Pour l'instant, créez votre famille sur ce téléphone.";return}
+  try{const s=await db.doc('families/'+c).get();if(!s.exists){$('jE').textContent='Aucune famille avec ce code. Vérifiez-le.';return}
+   const f={...s.data()};const P=[...(f.parents||[])];if(!P.includes(n.slice(0,20))){if(P.length>=2){$('jE').textContent='Cette famille a déjà deux parents.';return}P.push(n.slice(0,20))}
+   await db.doc('families/'+c).update({parents:P});me={name:n.slice(0,20),family:c};ls.set('h.me',me);closeSheet();listen();toast('Bienvenue dans '+(f.name||'la famille'))}
+  catch(err){$('jE').textContent='Impossible de rejoindre pour le moment. Réessayez.'}};
+}
+const SLIDES=[['owl-surprised','Prenez une photo',"Un mot du cahier, une affiche, une capture d'écran ou un ticket de caisse."],['owl-happy','Tout se range','La date, l\'enfant, les choses à préparer : Hulotte remplit l\'agenda et les dépenses.'],['owl-proud','Toute la famille est prévenue',"L'autre parent voit tout en direct, et chacun reçoit le rappel la veille."]];
+function tutorial(i=0){const s=SLIDES[i],last=i===SLIDES.length-1;
+ sheet(`<div class="slides"><svg class="owl" width="110" height="110" aria-hidden="true" style="animation:pop .5s cubic-bezier(.3,1.5,.5,1) both"><use href="#${s[0]}"/></svg><h2>${esc(s[1])}</h2><p>${esc(s[2])}</p><div class="sdots">${SLIDES.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div></div>
+${last?`<button class="btn" type="button" id="tSeed">Remplir avec des exemples</button><button class="btn ghost" type="button" id="tEnd">Commencer avec une famille vide</button>`:`<button class="btn" type="button" id="tNext">Suivant</button><button class="lnk" type="button" id="tEnd" style="align-self:center">Passer</button>`}`,'Présentation');
+ if(!last)$('tNext').onclick=()=>tutorial(i+1);else $('tSeed').onclick=()=>{closeSheet();seed()};$('tEnd').onclick=closeSheet;ls.set('h.tuto.'+me.family,1)}
+async function seed(){const k=(fam.kids||[]).map(x=>x.name);const k1=k[0]||'',k2=k[1]||k1;const P=parents();
+ const ev=[{title:'Sortie au musée',date:TMR(),time:'08:30',place:"Devant l'école",child:k1,prepare:['Pique-nique','Gourde',"5 € pour l'atelier"],done:[0]},{title:'Anniversaire de Noé',date:ymd(add(now(),2)),time:'14:00',place:'',child:k2,prepare:['Acheter un cadeau'],done:[]},{title:'Rappel vaccin',date:ymd(add(now(),5)),time:'10:15',place:'Cabinet du Dr Martin',child:k1,prepare:['Carnet de santé'],done:[]}];
+ for(const e of ev)await safe(store.putEv({...e,id:uid(),ex:true,by:me.name}));
+ await safe(store.putEx({id:uid(),label:'Fournitures scolaires',amount:26,date:ymd(add(now(),-3)),paidBy:P[0],child:k1,settled:false,ex:true}));
+ await safe(store.putEx({id:uid(),label:'Chaussures de sport',amount:39.9,date:ymd(add(now(),-1)),paidBy:P[1]||P[0],child:k2,settled:false,ex:true}));
+ await safe(store.putList({id:uid(),name:'Courses',created:TODAY(),ex:true,items:[{t:'Compotes à boire',d:false},{t:'Pain de mie',d:true},{t:'Bougies d\'anniversaire',d:false}]}));
+ toast('Exemples ajoutés. Effacez-les dans Famille.','owl-happy')}
+async function unseed(){for(const e of events.filter(x=>x.ex))await safe(store.delEv(e.id));for(const e of expenses.filter(x=>x.ex))await safe(store.delEx(e.id));for(const e of lists.filter(x=>x.ex))await safe(store.delList(e.id));toast('Exemples effacés.')}
+function kidForm(i){const k=fam.kids[i];const f=k.info||{};
+ sheet(`<h2 style="font-size:20px">Fiche de ${esc(k.name)}</h2><form id="kF" style="display:flex;flex-direction:column;gap:12px">
+<div class="row"><label class="f" style="flex:1">Naissance<input id="kB" type="date" value="${esc(f.naissance||'')}"></label><label class="f" style="flex:1">Classe<input id="kC" maxlength="20" value="${esc(f.classe||'')}" placeholder="CE1"></label></div>
+<div class="row"><label class="f" style="flex:1">Taille<input id="kT" maxlength="12" value="${esc(f.taille||'')}" placeholder="8 ans"></label><label class="f" style="flex:1">Pointure<input id="kP" maxlength="6" value="${esc(f.pointure||'')}" placeholder="31"></label></div>
+<label class="f">Allergies<input id="kA" maxlength="60" value="${esc(f.allergies||'')}" placeholder="Aucune"></label>
+<div class="row"><label class="f" style="flex:1">Médecin<input id="kM" maxlength="40" value="${esc(f.medecin||'')}" placeholder="Dr Martin"></label><label class="f" style="flex:1">Téléphone<input id="kTel" maxlength="20" inputmode="tel" value="${esc(f.tel||'')}"></label></div>
+<label class="f">Notes<input id="kN" maxlength="120" value="${esc(f.notes||'')}" placeholder="Doudou : lapin gris"></label>
+<button class="btn" type="submit">Enregistrer</button></form>`,'Fiche enfant');
+ $('kF').onsubmit=async e=>{e.preventDefault();const v=id=>$(id).value.trim();const kids=[...fam.kids];kids[i]={...k,info:{naissance:v('kB'),classe:v('kC'),taille:v('kT'),pointure:v('kP'),allergies:v('kA'),medecin:v('kM'),tel:v('kTel'),notes:v('kN')}};closeSheet();await safe(store.setFam({...fam,kids}));toast('Fiche enregistrée.')}}
+function newList(name){if(name){return safe(store.putList({id:uid(),name,created:new Date().toISOString(),items:[]}))}
+ sheet(`<h2 style="font-size:20px">Nouvelle liste</h2><form id="nlF" style="display:flex;flex-direction:column;gap:12px"><label class="f">Nom de la liste<input id="nlN" maxlength="30" required placeholder="Anniversaire de Léa"></label><button class="btn" type="submit">Créer</button></form>`,'Nouvelle liste');
+ $('nlF').onsubmit=e=>{e.preventDefault();const n=$('nlN').value.trim();if(!n)return;closeSheet();newList(n.slice(0,30))}}
+function kidOptions(sel){return `<option value="">Toute la famille</option>`+(fam.kids||[]).map(k=>`<option ${k.name===sel?'selected':''}>${esc(k.name)}</option>`).join('')}
+function evForm(ev){
+ const e=ev||{id:uid(),title:'',date:selDay||TMR(),time:'',place:'',child:'',prepare:[],done:[]};
+ sheet(`<h2 style="font-size:20px">${ev?'Modifier':'Nouvel événement'}</h2>
+<form id="eF" style="display:flex;flex-direction:column;gap:12px"><label class="f">Titre<input id="eT" maxlength="80" required value="${esc(e.title)}" placeholder="Sortie au musée"></label>
+<div class="row"><label class="f" style="flex:1">Date<input id="eD" type="date" required value="${esc(e.date)}"></label><label class="f" style="flex:1">Heure<input id="eH" type="time" value="${esc(e.time)}"></label></div>
+<label class="f">Lieu<input id="eP" maxlength="60" value="${esc(e.place)}" placeholder="Devant l'école"></label>
+<label class="f">Enfant<select id="eC">${kidOptions(e.child)}</select></label>
+<label class="f">À préparer, séparé par des virgules<input id="eL" maxlength="200" value="${esc((e.prepare||[]).join(', '))}" placeholder="Pique-nique, 5 €"></label>
+<p class="err" id="eE"></p><button class="btn" type="submit">Enregistrer</button></form>`,'Événement');
+ $('eF').onsubmit=async x=>{x.preventDefault();const t=$('eT').value.trim(),d=$('eD').value;if(!t||!d){$('eE').textContent='Indiquez au moins un titre et une date.';return}
+  const prep=$('eL').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,8);
+  const n={...e,title:t.slice(0,80),date:d,time:$('eH').value,place:$('eP').value.trim().slice(0,60),child:$('eC').value,prepare:prep,done:(e.done||[]).filter(j=>j<prep.length),by:me.name};
+  closeSheet();await safe(store.putEv(n));toast(ev?'Modifié.':'Ajouté à l\'agenda.')};
+}
+function exForm(ex){
+ const P=parents();const e=ex||{id:uid(),label:'',amount:'',date:TODAY(),paidBy:me.name,child:'',settled:false};
+ sheet(`<h2 style="font-size:20px">${ex?'Modifier la dépense':'Nouvelle dépense'}</h2>
+<form id="xF" style="display:flex;flex-direction:column;gap:12px"><label class="f">Quoi<input id="xL" maxlength="60" required value="${esc(e.label)}" placeholder="Fournitures scolaires"></label>
+<div class="row"><label class="f" style="flex:1">Montant (€)<input id="xA" inputmode="decimal" required value="${esc(e.amount)}" placeholder="26,00"></label><label class="f" style="flex:1">Date<input id="xD" type="date" required value="${esc(e.date)}"></label></div>
+<label class="f">Payé par<select id="xP">${P.map(p=>`<option ${p===e.paidBy?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+<label class="f">Pour<select id="xC">${kidOptions(e.child)}</select></label>
+<p class="err" id="xE"></p><button class="btn" type="submit">Enregistrer</button></form>`,'Dépense');
+ $('xF').onsubmit=async x=>{x.preventDefault();const a=parseFloat(String($('xA').value).replace(/\s/g,'').replace(',','.'));const l=$('xL').value.trim();
+  if(!l||!(a>0)||a>100000){$('xE').textContent='Indiquez un libellé et un montant valide.';return}
+  const n={...e,label:l.slice(0,60),amount:Math.round(a*100)/100,date:$('xD').value||TODAY(),paidBy:$('xP').value,child:$('xC').value,by:me.name};
+  closeSheet();await safe(store.putEx(n));toast(ex?'Modifié.':'Dépense ajoutée.')};
+}
+
+/* ---------- IA ---------- */
+const DEMO=`Cahier de liaison de Léa (CE1)
+
+Chers parents, la classe ira au musée des Beaux-Arts jeudi prochain. Départ 8 h 30 devant l'école, retour vers 16 h. Prévoir un pique-nique, une gourde et 5 € pour l'atelier.
+Merci de rendre l'autorisation signée avant lundi.`;
+const kidsTxt=()=>(fam.kids||[]).map(k=>k.name).join(', ')||'non renseignés';
+const P_NOTE=x=>`Tu es Hulotte, un assistant pour les parents. Aujourd'hui nous sommes le ${longDate(now())} (${TODAY()}). Les enfants de la famille : ${kidsTxt()}.
+${x}
+Repère chaque événement à noter dans l'agenda familial (sortie, réunion, rendez-vous, anniversaire, date limite pour rendre un papier ou de l'argent).
+Réponds UNIQUEMENT avec du JSON de cette forme : {"events":[{"title":"titre court","date":"AAAA-MM-JJ","time":"HH:MM ou vide","place":"lieu ou vide","child":"prénom ou vide","prepare":["chose à préparer"]}]}
+Une date limite devient son propre événement. Déduis l'année à partir d'aujourd'hui. Si rien n'est à noter : {"events":[]}.`;
+const P_TICKET=`Tu lis un ticket de caisse ou une facture pour des parents qui partagent les frais de leurs enfants. Aujourd'hui : ${TODAY()}.
+Réponds UNIQUEMENT avec du JSON : {"label":"description courte (ex. Fournitures scolaires)","amount":nombre en euros TTC,"date":"AAAA-MM-JJ ou vide"}. Si ce n'est pas un ticket lisible : {"label":"","amount":0,"date":""}.`;
+const toJSON=v=>{if(v&&typeof v==='object'&&!('text' in v))return v;const t=String(v?.text??v??'');const m=t.match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):{}};
+const cleanEv=r=>(r.events||[]).filter(e=>e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).slice(0,8).map(e=>({id:uid(),title:String(e.title).slice(0,80),date:e.date,time:/^\d{1,2}:\d{2}$/.test(e.time||'')?String(e.time).padStart(5,'0'):'',place:String(e.place||'').slice(0,60),child:(fam.kids||[]).find(k=>k.name.toLowerCase()===String(e.child||'').toLowerCase())?.name||'',prepare:(Array.isArray(e.prepare)?e.prepare:[]).map(x=>String(x).slice(0,60)).slice(0,6),done:[],by:me.name}));
+async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+function demoCanned(){const thu=add(now(),3);while(thu.getDay()!==4)thu.setDate(thu.getDate()+1);const mon=add(now(),1);while(mon.getDay()!==1)mon.setDate(mon.getDate()+1);if(mon>=thu)mon.setTime(add(thu,-2).getTime());const kid=(fam.kids||[])[0]?.name||'Léa';
+ return {events:[{title:'Sortie au musée des Beaux-Arts',date:ymd(thu),time:'08:30',place:"Devant l'école",child:kid,prepare:['Pique-nique','Gourde',"5 € pour l'atelier"]},{title:"Rendre l'autorisation signée",date:ymd(mon),child:kid,prepare:["Signer l'autorisation"]}]}}
+const shot=(url,scan)=>`<div class="shot ${scan?'scan':''}">${url?`<img src="${url}" alt="Photo envoyée">`:`<p class="note">${esc(DEMO)}</p>`}</div>`;
+const think=(t,sym)=>`<div class="think"><svg class="owl" width="34" height="34" aria-hidden="true"><use href="#${sym||'owl'}"/></svg>${esc(t)}</div>`;
+async function readNote(url,run){
+ sheetBusy=true;sheet(shot(url,true)+think('Hulotte lit le mot…','owl-surprised'),'Lecture du mot');let found;
+ try{found=cleanEv(toJSON(await run()))}catch(e){sheetBusy=false;sheet(shot(url)+`<p class="err">${e&&e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute.':e&&e.code==='not_granted'?"Autorisez Hulotte à utiliser l'IA pour lire vos mots.":"Je n'ai pas réussi à lire ce mot. Essayez avec une photo plus nette, ou ajoutez-le à la main."}</p><button class="btn ghost" type="button" id="no">Fermer</button>`);$('no').onclick=closeSheet;return}
+ sheetBusy=false;
+ if(!found.length){sheet(shot(url)+`<p>Je n'ai trouvé aucune date à noter sur ce mot.</p><button class="btn ghost" type="button" id="no">Fermer</button>`);$('no').onclick=closeSheet;return}
+ sheet(shot(url)+think(`J'ai trouvé ${found.length} chose${found.length>1?'s':''} à noter`,'owl-happy')+`<div class="list">${found.map((e,i)=>evCard(e,false,.1+i*.12)).join('')}</div><div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Ajouter à l'agenda</button></div>`,'Résultat');
+ $('no').onclick=closeSheet;$('yes').onclick=async()=>{closeSheet();for(const e of found)await safe(store.putEv(e));selDay=null;toast("C'est noté. Je préviens la famille la veille.",'owl-proud')};
+}
+async function readTicket(url,file){
+ sheetBusy=true;sheet(shot(url,true)+think('Hulotte lit le ticket…','owl-surprised'),'Lecture du ticket');let r;
+ try{const blob=await shrink(file);r=toJSON(await sample.json(P_TICKET,{images:[blob]}))}catch(e){r=null}
+ sheetBusy=false;const a=Number(r?.amount);
+ if(!r||!(a>0)){sheet(shot(url)+`<p class="err">Je n'ai pas réussi à lire ce ticket. Ajoutez la dépense à la main.</p><button class="btn" type="button" id="man">Ajouter à la main</button>`);$('man').onclick=()=>exForm();return}
+ exForm({id:uid(),label:String(r.label||'Dépense').slice(0,60),amount:Math.round(a*100)/100,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:TODAY(),paidBy:me.name,child:'',settled:false});
+ toast('Vérifiez le montant, puis enregistrez.');
+}
+let photoKind='note';
+$('pic').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f);
+ if(!sample){sheet(shot(url)+`<p class="err">La lecture des photos par l'IA arrive avec la version complète. Vous pouvez ${photoKind==='ticket'?'ajouter la dépense':'ajouter l\'événement'} à la main.</p><button class="btn" type="button" id="man">Ajouter à la main</button>`);$('man').onclick=()=>photoKind==='ticket'?exForm():evForm();return}
+ if(photoKind==='ticket')readTicket(url,f);else readNote(url,async()=>{const b=await shrink(f);return await sample.json(P_NOTE("Voici la photo ou la capture d'un mot reçu par des parents."),{images:[b]})});
+});
+function askPhoto(){sheet(`<h2 style="font-size:20px">Que voulez-vous photographier ?</h2><div class="choice"><button type="button" id="pN"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>Un mot, une affiche<small>Va dans l'agenda</small></button><button type="button" id="pT"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Un ticket, une facture<small>Va dans les dépenses</small></button></div>`,'Photo');
+ $('pN').onclick=()=>{photoKind='note';closeSheet();$('pic').click()};$('pT').onclick=()=>{photoKind='ticket';closeSheet();$('pic').click()}}
+
+/* ---------- événements ---------- */
+$('fab').onclick=askPhoto;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;selDay=null;render.anim=true;$('view').classList.remove('pg');render();scrollTo(0,0)});
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(t.id==='obNew')return onboardNew();
+ if(t.id==='obJoin')return onboardJoin();
+ if(d.photo){photoKind=d.photo;return $('pic').click()}
+ if(t.id==='demo')return readNote(null,async()=>{if(!sample){await new Promise(r=>setTimeout(r,1600));return demoCanned()}return await sample.json(P_NOTE("Voici le texte d'un mot reçu par des parents :\n"+DEMO))});
+ if(d.new==='ev'){if(d.date)selDay=d.date;return evForm()}
+ if(d.new==='ex')return exForm();
+ if(d.day){selDay=selDay===d.day?null:d.day;render.keep=true;return render()}
+ if(d.cday){selDay=d.cday;render.keep=true;return render()}
+ if(t.id==='clrDay'){selDay=null;return render()}
+ if(t.id==='mPrev'||t.id==='mNext'){const m=calMonth||new Date(now().getFullYear(),now().getMonth(),1);calMonth=new Date(m.getFullYear(),m.getMonth()+(t.id==='mNext'?1:-1),1);render.keep=true;return render()}
+ if(d.edit){const ev=events.find(x=>x.id===d.edit);if(ev)evForm(ev);return}
+ if(d.del){const ev=events.find(x=>x.id===d.del);if(!ev)return;sheet(`<p>Supprimer « ${esc(ev.title)} » pour toute la famille ?</p><div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Supprimer</button></div>`,'Confirmer');$('no').onclick=closeSheet;$('yes').onclick=async()=>{closeSheet();await safe(store.delEv(ev.id));toast('Supprimé.')};return}
+ if(d.xedit){const x=expenses.find(y=>y.id===d.xedit);if(x)exForm(x);return}
+ if(d.xdel){const x=expenses.find(y=>y.id===d.xdel);if(!x)return;sheet(`<p>Supprimer la dépense « ${esc(x.label)} » (${eur(Number(x.amount)||0)}) ?</p><div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Supprimer</button></div>`,'Confirmer');$('no').onclick=closeSheet;$('yes').onclick=async()=>{closeSheet();await safe(store.delEx(x.id))};return}
+ if(t.id==='settle'){const b=balance();sheet(`<p>${esc(b.from)} a remboursé ${eur(Math.abs(b.net))} à ${esc(b.to)} ? Les dépenses en cours passeront dans « Déjà réglées ».</p><div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Oui, c'est réglé</button></div>`,'Confirmer');$('no').onclick=closeSheet;$('yes').onclick=async()=>{closeSheet();for(const x of expenses.filter(y=>!y.settled))await safe(store.putEx({...x,settled:true}));toast('Solde remis à zéro.')};return}
+ if(t.id==='copy'){try{await navigator.clipboard.writeText(me.family);toast('Code copié.')}catch(err){toast('Code : '+me.family)}return}
+ if(d.kdel!=null){const k=[...(fam.kids||[])];k.splice(+d.kdel,1);return safe(store.setFam({...fam,kids:k}))}
+ if(t.id==='tuto')return tutorial(0);
+ if(t.id==='seed')return seed();
+ if(t.id==='unseed')return unseed();
+ if(d.kinfo!=null)return kidForm(+d.kinfo);
+ if(d.lnew!=null)return newList(d.lnew);
+ if(d.lix){const l=lists.find(x=>x.id===d.lix);if(!l)return;const it=[...(l.items||[])];it.splice(+d.j,1);render.keep=true;return safe(store.putList({...l,items:it}))}
+ if(d.lclr){const l=lists.find(x=>x.id===d.lclr);if(!l)return;render.keep=true;return safe(store.putList({...l,items:(l.items||[]).filter(x=>!x.d)}))}
+ if(d.ldel){const l=lists.find(x=>x.id===d.ldel);if(!l)return;sheet(`<p>Supprimer la liste « ${esc(l.name)} » pour toute la famille ?</p><div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Supprimer</button></div>`,'Confirmer');$('no').onclick=closeSheet;$('yes').onclick=async()=>{closeSheet();await safe(store.delList(l.id))};return}
+ if(t.id==='leave'){sheet(`<p>Quitter la famille sur ce téléphone ? Les données restent pour l'autre parent. Vous pourrez revenir avec le code ${esc(me.family)}.</p><div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Quitter</button></div>`,'Confirmer');$('no').onclick=closeSheet;$('yes').onclick=()=>{closeSheet();unsubs.forEach(u=>{try{u()}catch(e){}});me=null;fam=null;events=[];expenses=[];ls.set('h.me',null);render()};return}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.ev){const ev=events.find(x=>x.id===t.dataset.ev);if(!ev)return;const j=+t.dataset.j;const done=t.checked?[...new Set([...(ev.done||[]),j])]:(ev.done||[]).filter(x=>x!==j);
+  const left=()=>events.filter(e=>e.date===TMR()).reduce((s,e)=>s+(e.prepare||[]).length-(e.id===ev.id?done.length:(e.done||[]).length),0);
+  if(t.checked&&ev.date===TMR()&&left()===0)setTimeout(celebrate,250);render.keep=true;return safe(store.putEv({...ev,done}))}
+ if(t.dataset.li){const l=lists.find(x=>x.id===t.dataset.li);if(!l)return;const it=(l.items||[]).map((x,j)=>j===+t.dataset.j?{...x,d:t.checked}:x);render.keep=true;return safe(store.putList({...l,items:it}))}
+ if(t.id==='zoneS')return safe(store.setFam({...fam,zone:t.value}));
+ if(t.id==='cusOn'){const sat=add(now(),(6-now().getDay()+7)%7);return safe(store.setFam({...fam,custody:{on:t.checked,start:ymd(sat),first:0}}))}
+ if(t.id==='cusFirst'){const sat=add(now(),(6-now().getDay()+7)%7);return safe(store.setFam({...fam,custody:{on:true,start:ymd(sat),first:+t.value}}))}
+ if(t.id==='remH')return safe(store.setFam({...fam,remind:+t.value}));
+ if(t.id==='splitS')return safe(store.setFam({...fam,split:+t.value}));
+});
+document.addEventListener('submit',e=>{if(e.target.dataset.ladd){e.preventDefault();const l=lists.find(x=>x.id===e.target.dataset.ladd);const inp=e.target.querySelector('input');const v=inp.value.trim().slice(0,60);if(!l||!v)return;render.keep=true;safe(store.putList({...l,items:[...(l.items||[]),{t:v,d:false}]})).then(()=>{const n=$('la-'+l.id);if(n)n.focus()});return}
+ if(e.target.id==='kidF'){e.preventDefault();const n=$('kidN').value.trim().slice(0,20);if(!n)return;const k=[...(fam.kids||[])];if(k.some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast('Cet enfant est déjà dans la famille.');const used=k.map(x=>x.c);let c=0;while(used.includes(c)&&c<4)c++;k.push({name:n,c});safe(store.setFam({...fam,kids:k}))}});
+
+/* ---------- démarrage ---------- */
+render();
+listen();render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>

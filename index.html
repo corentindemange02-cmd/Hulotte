@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hulotte liste d'attente</title>
+<meta name="claude:search" content="Page de liste d'attente pour Hulotte, une appli familiale qui transforme les mots de l'école en rappels pour les deux parents. On y laisse son e-mail pour être prévenu de la sortie. Style sobre façon Apple : fond gris clair, grands titres, noir et blanc avec une touche d'orange.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, rassurant, direct.
+   IDEA: une page produit sobre, comme une fiche Apple.
+   PICTURE: le téléphone avec l'écran Hulotte, et le formulaire e-mail en haut.
+   COLOUR and TYPE: gris clair, noir, blanc, une touche d'orange ; Inter.
+   LAYOUT: héros centré, problèmes, étapes, tarif, FAQ, pied. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#0e0e10);--card:light-dark(#fff,#1a1a1d);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#555,#a8a8ad);--line:light-dark(#e3e3e6,#2b2b30);--btn:light-dark(#111,#f2f2f2);--onbtn:light-dark(#fff,#111);--or:light-dark(#b85c1a,#f0a060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600}
+h2{font-size:clamp(30px,4.5vw,42px);line-height:1.1;letter-spacing:-.03em}
+p{margin:0}.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--btn);color:var(--onbtn);border:0;font:500 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.up{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.btn{transition:transform .2s,opacity .2s}.btn:hover{transform:translateY(-2px);opacity:.88}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 3s infinite}
+@keyframes tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}50%{transform:rotate(0) translateY(-1px)}75%{transform:rotate(7deg)}}
+.owl{transform-origin:50% 90%;animation:tilt 2s ease-in-out infinite}
+.wd{display:inline-block;transition:transform .25s cubic-bezier(.3,1.6,.5,1),color .25s}.wd:hover{transform:translateY(-2px);color:#e8833a}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,131,58,.5)}100%{box-shadow:0 0 0 10px rgba(232,131,58,0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;color:var(--ink);text-decoration:none}
+header nav{display:flex;gap:20px;align-items:center;font-size:14px}
+header nav a.l{color:var(--mut);text-decoration:none}
+@media(max-width:600px){header nav a.l{display:none}header .btn{min-height:40px;padding:0 16px;font-size:14px}}
+</style>
+<header class="w">
+<a class="logo" href="#top"><svg class="owl" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14V8l6 4M32 14V8l-6 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="eye"><circle cx="14" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="21" r="2.2" fill="currentColor"/></g><g class="eye"><circle cx="26" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="2.2" fill="currentColor"/></g><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>hulotte</a>
+<nav><a class="l" href="#comment">Comment ça marche</a><a class="l" href="#tarif">Tarif</a><a class="btn" href="#top">Rejoindre la liste</a></nav>
+</header>
+
+<style>
+.hero{text-align:center;padding-block:clamp(40px,8vw,88px) clamp(48px,8vw,96px);display:flex;flex-direction:column;align-items:center;gap:20px}
+.pill{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
+.hero h1{font-size:clamp(40px,8vw,68px);line-height:1.04;letter-spacing:-.04em;max-width:13ch}
+.hero .lead{font-size:clamp(17px,2.2vw,20px);max-width:34em}
+#f{display:flex;gap:6px;width:100%;max-width:470px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;margin-top:6px}
+#f input{flex:1;border:0;background:none;color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;min-height:46px;border-radius:999px}
+.msg{min-height:22px;font-size:14px}.ok{color:var(--ink)}.err{color:#c0362c}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:420px){#f{flex-direction:column;border-radius:22px}#f .btn{width:100%}}
+</style>
+<section class="w hero" id="top">
+<span class="pill up"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8833a;margin-right:8px;vertical-align:1px;animation:pulse 1.8s infinite"></i>Bientôt sur iPhone et Android</span>
+<h1 class="up" style="animation-delay:.1s">Vous n'avez plus à tout retenir.</h1>
+<p class="lead mut up" style="animation-delay:.2s">Photographiez le mot de l'école. Hulotte le range dans l'agenda de la famille et prévient les deux parents la veille.</p>
+<form id="f" class="up" style="animation-delay:.3s" novalidate>
+<label for="em" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Votre adresse e-mail</label>
+<input id="em" type="email" autocomplete="email" placeholder="vous@exemple.fr">
+<button class="btn" type="submit">Je m'inscris</button>
+</form>
+<p class="msg" id="msg" aria-live="polite"></p>
+<style>
+.qz{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;text-align:left;display:flex;flex-direction:column;gap:20px;animation:up .6s cubic-bezier(.2,.7,.2,1) both}
+.qz .hd{display:flex;gap:12px;align-items:center}.qz .hd b{font-size:17px}.qz .hd p{font-size:14px;color:var(--mut)}
+.qz fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.qz legend{font-weight:600;font-size:15px;margin-bottom:10px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;transition:all .2s}
+.chips input:checked+span{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.chips input:focus-visible+span{outline:2px solid var(--or);outline-offset:2px}
+.qz .row{display:flex;gap:10px;flex-wrap:wrap}.qz .row .btn{flex:1 1 140px}
+.qz .skip{background:none;color:var(--mut);border:1px solid var(--line)}
+</style>
+<form class="qz" id="qz" hidden>
+<div class="hd"><svg class="owl" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14V8l6 4M32 14V8l-6 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="21" r="2.2" fill="currentColor"/><circle cx="26" cy="21" r="2.2" fill="currentColor"/><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Merci, vous êtes sur la liste !</b><p>3 questions, 20 secondes, pour construire Hulotte avec vous. C'est facultatif.</p></div></div>
+<fieldset><legend>Qu'est-ce qui vous fait perdre le plus de temps ?</legend><div class="chips">
+<label><input type="radio" name="q1" value="ecole"><span>Les mots et mails de l'école</span></label>
+<label><input type="radio" name="q1" value="rdv"><span>Les rendez-vous et activités</span></label>
+<label><input type="radio" name="q1" value="coord"><span>Me coordonner avec l'autre parent</span></label>
+<label><input type="radio" name="q1" value="anniv"><span>Les anniversaires et invitations</span></label></div></fieldset>
+<fieldset><legend>Quelle fonction compte le plus pour vous ?</legend><div class="chips">
+<label><input type="radio" name="q2" value="photo"><span>Photo du mot → agenda</span></label>
+<label><input type="radio" name="q2" value="rappel"><span>Les rappels la veille</span></label>
+<label><input type="radio" name="q2" value="partage"><span>L'agenda partagé</span></label>
+<label><input type="radio" name="q2" value="liste"><span>Les listes à préparer</span></label></div></fieldset>
+<fieldset><legend>À partir de quel prix par mois Hulotte serait trop cher pour vous ?</legend><div class="chips">
+<label><input type="radio" name="q3" value="3"><span>Dès 3 €</span></label>
+<label><input type="radio" name="q3" value="5"><span>Dès 5 €</span></label>
+<label><input type="radio" name="q3" value="8"><span>Dès 8 €</span></label>
+<label><input type="radio" name="q3" value="10"><span>Dès 10 €</span></label>
+<label><input type="radio" name="q3" value="plus"><span>Au-delà de 10 €</span></label></div></fieldset>
+<p class="err" id="qerr" style="margin:0;font-size:14px;color:#c0362c" aria-live="polite"></p>
+<div class="row"><button type="button" class="btn skip" id="qskip">Passer</button><button type="submit" class="btn">Envoyer mes réponses</button></div>
+</form>
+<p class="small">Moins cher qu'un café par semaine. Tarif fondateur à vie pour les 300 premiers inscrits.</p>
+<p class="small">Maquette : les inscriptions ne sont pas encore enregistrées.</p>
+</section>
+
+<style>
+.band{padding-block:clamp(48px,8vw,88px)}
+.white{background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px;margin-top:36px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:780px;margin:36px auto 0}
+@media(max-width:520px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pb{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;transition:transform .3s,box-shadow .3s,opacity .8s cubic-bezier(.2,.7,.2,1)}
+.pb:hover{transform:translateY(-4px)!important;box-shadow:0 16px 36px rgba(0,0,0,.07)}
+.pb i{width:52px;height:52px;border-radius:16px;background:rgba(232,131,58,.14);display:grid;place-items:center;margin-bottom:6px}
+.pb h3{font-size:19px}.pb p{font-size:15px;color:var(--mut);max-width:24ch}
+</style>
+<section class="band white"><div class="w">
+<h2 style="text-align:center">Ce que tous les parents connaissent.</h2>
+<div class="pgrid">
+<div class="pb"><i aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10v13H4zM8 3h12v13"/><path d="M7 10h4M7 14h4"/></svg></i><h3>Infos éparpillées</h3><p>Cahier, appli de l'école, WhatsApp, mails.</p></div>
+<div class="pb"><i aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i><h3>Un seul parent gère</h3><p>L'autre demande « c'est quand, déjà ? »</p></div>
+<div class="pb"><i aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><h3>Oublis de dernière minute</h3><p>Le pique-nique, découvert à 23 h.</p></div>
+<div class="pb"><i aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></i><h3>Trop de saisie</h3><p>Alors tout reste collé sur le frigo.</p></div>
+</div></div></section>
+
+<style>
+.st{background:var(--card);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.st b{width:32px;height:32px;border-radius:50%;background:var(--btn);color:var(--onbtn);display:grid;place-items:center;font-weight:500;font-size:14px}
+.st{transition:transform .3s,box-shadow .3s,opacity .8s cubic-bezier(.2,.7,.2,1)}.st:hover{transform:translateY(-6px)!important;box-shadow:0 16px 36px rgba(0,0,0,.08)}
+.st b{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.st:hover b{transform:scale(1.15) rotate(-8deg)}
+.st h3{font-size:20px}.st p{font-size:15px;color:var(--mut)}
+</style>
+<section class="band" id="comment"><div class="w">
+<h2>Trois secondes, zéro saisie.</h2>
+<div class="grid">
+<div class="st"><b>1</b><h3>Prenez une photo</h3><p>Un mot dans le cahier, une affiche, une capture d'écran ou un mail transféré.</p></div>
+<div class="st"><b>2</b><h3>Hulotte comprend</h3><p>La date, l'enfant concerné et ce qu'il faut préparer, rangés dans votre agenda.</p></div>
+<div class="st"><b>3</b><h3>Les deux parents sont prévenus</h3><p>Un rappel la veille au soir, avec la liste des choses à préparer.</p></div>
+</div></div></section>
+
+<style>
+.price{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tog{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin-top:10px;position:relative}
+.tog button{border:0;background:none;font:500 14px Inter,sans-serif;color:var(--mut);padding:0 18px;min-height:40px;border-radius:999px;cursor:pointer;transition:color .25s,background .25s;display:flex;align-items:center;gap:8px}
+.tog button[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
+.save{font-size:11px;font-weight:600;color:var(--or);background:rgba(232,131,58,.14);padding:2px 7px;border-radius:999px}
+.tog button[aria-pressed=true] .save{background:rgba(232,131,58,.3);color:#ffb37a}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;width:100%;margin-top:22px;text-align:left;align-items:stretch}
+.pc{position:relative;border:1px solid var(--line);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;background:var(--card);transition:transform .3s,box-shadow .3s}
+.pc:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.pc.hot{border:2px solid var(--or)}
+.pc .badge{position:absolute;top:-12px;left:24px;background:var(--or);color:#fff;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px}
+.pc h3{font-size:18px}.pc .who{font-size:14px;color:var(--mut);margin-top:-8px}
+.amt{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.amt b{font-size:clamp(38px,5vw,46px);font-weight:600;letter-spacing:-.04em;white-space:nowrap;transition:opacity .2s}
+.amt span{color:var(--mut);font-size:15px}
+.bill{font-size:13px;color:var(--mut);min-height:20px;margin-top:-8px}
+.feat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:15px;flex:1}
+.feat li{display:flex;gap:10px;align-items:flex-start}
+.feat li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:rgba(232,131,58,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8833a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+.pc .btn{width:100%}.pc .btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.ref{width:100%;margin-top:18px;border-radius:22px;padding:22px 24px;background:var(--bg);border:1px dashed var(--line);display:flex;align-items:center;gap:18px;text-align:left;flex-wrap:wrap}
+.ref .ic{width:48px;height:48px;border-radius:14px;background:rgba(232,131,58,.14);display:grid;place-items:center;flex:none}
+.ref div{flex:1 1 260px}.ref h3{font-size:17px}.ref p{font-size:15px;color:var(--mut);margin-top:3px}
+.trial{font-size:14px;color:var(--mut);margin-top:16px}
+</style>
+<section class="band white" id="tarif"><div class="w price">
+<h2>Un prix simple, pour toute la famille.</h2>
+<p class="mut" style="font-size:17px;max-width:34em">Moins cher qu'un café par semaine pour ne plus rien oublier. 14 jours gratuits sur toutes les offres, sans engagement.</p>
+<div class="tog" role="group" aria-label="Période de paiement"><button type="button" data-p="m" aria-pressed="false">Mensuel</button><button type="button" data-p="a" aria-pressed="true">Annuel <span class="save">jusqu'à −29 %</span></button></div>
+<div class="plans">
+<div class="pc hot"><span class="badge">300 premiers inscrits</span>
+<h3>Fondateur</h3><p class="who">Le prix de lancement, gardé à vie.</p>
+<div class="amt"><b data-m="3,99 €" data-a="2,99 €">2,99 €</b><span>/ mois</span></div>
+<p class="bill" data-m="Sans engagement, résiliable à tout moment." data-a="Soit 35,88 € par an, facturés en une fois.">Soit 35,88 € par an, facturés en une fois.</p>
+<ul class="feat"><li>Tout ce qu'il y a dans l'offre Famille</li><li>Prix bloqué à vie</li><li>Accès en avant-première</li></ul>
+<a class="btn" href="#top">Réserver ma place</a></div>
+<div class="pc">
+<h3>Famille</h3><p class="who">Pour les deux parents.</p>
+<div class="amt"><b data-m="6,99 €" data-a="4,99 €">4,99 €</b><span>/ mois</span></div>
+<p class="bill" data-m="Sans engagement, résiliable à tout moment." data-a="Soit 59,88 € par an, facturés en une fois.">Soit 59,88 € par an, facturés en une fois.</p>
+<ul class="feat"><li>Photos de mots illimitées</li><li>Agenda partagé entre les deux parents</li><li>Listes à préparer et rappels la veille</li><li>Envoi vers Google Agenda ou iPhone</li></ul>
+<a class="btn alt" href="#top">Rejoindre la liste</a></div>
+<div class="pc">
+<h3>Premium</h3><p class="who">Pour toute la tribu.</p>
+<div class="amt"><b data-m="9,99 €" data-a="7,49 €">7,49 €</b><span>/ mois</span></div>
+<p class="bill" data-m="Sans engagement, résiliable à tout moment." data-a="Soit 89,88 € par an, facturés en une fois.">Soit 89,88 € par an, facturés en une fois.</p>
+<ul class="feat"><li>Tout ce qu'il y a dans l'offre Famille</li><li>Accès pour la nounou et les grands-parents</li><li>Mode parents séparés : chacun son planning, une seule source</li></ul>
+<a class="btn alt" href="#top">Rejoindre la liste</a></div>
+</div>
+<div class="ref"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg></span><div><h3>Parrainez une famille, gagnez un mois</h3><p>Pour chaque famille que vous invitez, vous recevez un mois offert. Et la famille invitée aussi.</p></div></div>
+<p class="trial">14 jours d'essai gratuit, puis le tarif choisi. Paiement sécurisé via l'App Store ou Google Play.</p>
+</div></section>
+
+<style>
+.faq{max-width:760px}.faq details{border-top:1px solid var(--line);padding:18px 0}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{font-weight:600;font-size:17px;cursor:pointer;min-height:28px}.faq p{margin-top:8px;color:var(--mut);font-size:15px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-block:28px 44px}
+</style>
+<section class="band"><div class="w faq">
+<h2 style="margin-bottom:24px">Questions fréquentes</h2>
+<details open><summary>Quand l'appli sort-elle ?</summary><p>Les inscrits de la liste seront prévenus en premier, avant la sortie publique.</p></details>
+<details><summary>Ça marche avec mon agenda ?</summary><p>Hulotte a son propre agenda partagé, et pourra aussi envoyer les événements vers Google Agenda ou l'agenda de l'iPhone.</p></details>
+<details><summary>L'inscription m'engage à payer ?</summary><p>Non. Vous recevez juste un e-mail à la sortie, et vous décidez à ce moment-là.</p></details>
+</div></section>
+
+<footer class="w"><span>hulotte · l'agenda qui veille pour vous</span><span>© 2026 Hulotte</span></footer>
+
+<script>
+{
+const f=document.getElementById('f'),em=document.getElementById('em'),msg=document.getElementById('msg');
+f.addEventListener('submit',e=>{
+e.preventDefault();
+const v=em.value.trim();
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.className='msg err';msg.textContent='Vérifiez votre adresse e-mail.';em.focus();return;}
+msg.className='msg';msg.textContent='';f.hidden=true;
+const qz=document.getElementById('qz');qz.hidden=false;
+const done=t=>{qz.hidden=true;msg.className='msg ok';msg.textContent=t};
+document.getElementById('qskip').onclick=()=>done("C'est noté. On vous prévient dès la sortie.");
+qz.onsubmit=ev=>{ev.preventDefault();if(!qz.querySelector('input:checked')){document.getElementById('qerr').textContent='Choisissez au moins une réponse, ou passez.';return}done('Merci pour vos réponses ! On vous prévient dès la sortie.')};
+qz.addEventListener('change',()=>{document.getElementById('qerr').textContent=''});
+em.value='';
+});
+const els=document.querySelectorAll('h2,.pb,.st,.pc,.faq details,.price > p');
+if('IntersectionObserver' in window){
+const io=new IntersectionObserver(es=>{for(const x of es){if(x.isIntersecting){const t=x.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>{t.style.transitionDelay='';},1300);}}},{threshold:.15});
+els.forEach(el=>{const sib=[...el.parentElement.children].filter(c=>c.matches('.pb,.st,details'));const i=sib.indexOf(el);if(i>0)el.style.transitionDelay=(i*.12)+'s';el.classList.add('rv');io.observe(el);});
+}
+for(const el of document.querySelectorAll('h1,h2,.lead,.pb h3,.st h3,.pc .mut')){
+for(const n of [...el.childNodes]){
+if(n.nodeType!==3||!n.textContent.trim())continue;
+const fr=document.createDocumentFragment();
+for(const part of n.textContent.split(/(\s+)/)){
+if(!part)continue;
+if(/^\s+$/.test(part)){fr.appendChild(document.createTextNode(part));continue;}
+const s=document.createElement('span');s.className='wd';s.textContent=part;fr.appendChild(s);
+}
+n.replaceWith(fr);
+}
+}
+const tbs=document.querySelectorAll('.tog button');
+tbs.forEach(b=>b.addEventListener('click',()=>{
+const p=b.dataset.p;tbs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+document.querySelectorAll('.amt b,.bill').forEach(el=>{el.style.opacity='0';setTimeout(()=>{el.textContent=el.dataset[p];el.style.opacity='1'},150)});
+}));
+em.addEventListener('input',()=>{if(msg.classList.contains('err')){msg.textContent='';}});
+}
+</script>
+</body>
+</html>
