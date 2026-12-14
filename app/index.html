@@ -35,7 +35,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:50
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--or);outline-offset:2px}
 .card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05)}
 .tag{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;white-space:nowrap}
-@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.up{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes tdown{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}.up{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}.eye{transform-box:fill-box;transform-origin:center;animation:blink 3s infinite}
 @keyframes tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}.owl{transform-origin:50% 90%;animation:tilt 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -89,7 +89,7 @@ nav.tabs button{background:none;border:0;display:flex;flex-direction:column;alig
 nav.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
 .fab{position:fixed;bottom:96px;left:50%;transform:translateX(150px);width:56px;height:56px;border-radius:18px;background:var(--btn);color:var(--onbtn);border:0;display:grid;place-items:center;z-index:11;box-shadow:0 10px 24px rgba(0,0,0,.18);cursor:pointer}
 @media(max-width:430px){.fab{left:auto;right:18px;transform:none}}
-.toast{position:fixed;left:50%;bottom:166px;transform:translateX(-50%);background:var(--btn);color:var(--onbtn);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:500;z-index:45;display:flex;align-items:center;gap:8px;animation:up .4s both;width:max-content;max-width:min(90vw,390px)}.toast svg{flex:none}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);text-align:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.18);background:var(--btn);color:var(--onbtn);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:500;z-index:60;display:flex;align-items:center;gap:8px;animation:tdown .45s cubic-bezier(.2,.8,.2,1) both;width:max-content;max-width:min(90vw,390px)}.toast svg{flex:none}
 </style>
 <nav class="tabs" id="tabs" aria-label="Navigation" hidden>
 <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v9H4z"/></svg>Aujourd'hui</button>
@@ -530,7 +530,7 @@ const P_TICKET=`Tu lis un ticket de caisse ou une facture pour des parents qui p
 Réponds UNIQUEMENT avec du JSON : {"label":"description courte (ex. Fournitures scolaires)","amount":nombre en euros TTC,"date":"AAAA-MM-JJ ou vide"}. Si ce n'est pas un ticket lisible : {"label":"","amount":0,"date":""}.`;
 const toJSON=v=>{if(v&&typeof v==='object'&&!('text' in v))return v;const t=String(v?.text??v??'');const m=t.match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):{}};
 const cleanEv=r=>(r.events||[]).filter(e=>e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).slice(0,8).map(e=>({id:uid(),title:String(e.title).slice(0,80),date:e.date,time:/^\d{1,2}:\d{2}$/.test(e.time||'')?String(e.time).padStart(5,'0'):'',place:String(e.place||'').slice(0,60),child:(fam.kids||[]).find(k=>k.name.toLowerCase()===String(e.child||'').toLowerCase())?.name||'',prepare:(Array.isArray(e.prepare)?e.prepare:[]).map(x=>String(x).slice(0,60)).slice(0,6),done:[],by:me.name}));
-async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function shrink(file){const img=await loadImg(file);const IW=img.naturalWidth||img.width,IH=img.naturalHeight||img.height;const k=Math.min(1,1600/Math.max(IW,IH));const c=document.createElement('canvas');c.width=Math.round(IW*k);c.height=Math.round(IH*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
 function demoCanned(){const thu=add(now(),3);while(thu.getDay()!==4)thu.setDate(thu.getDate()+1);const mon=add(now(),1);while(mon.getDay()!==1)mon.setDate(mon.getDate()+1);if(mon>=thu)mon.setTime(add(thu,-2).getTime());const kid=(fam.kids||[])[0]?.name||'Léa';
  return {events:[{title:'Sortie au musée des Beaux-Arts',date:ymd(thu),time:'08:30',place:"Devant l'école",child:kid,prepare:['Pique-nique','Gourde',"5 € pour l'atelier"]},{title:"Rendre l'autorisation signée",date:ymd(mon),child:kid,prepare:["Signer l'autorisation"]}]}}
 const shot=(url,scan)=>`<div class="shot ${scan?'scan':''}">${url?`<img src="${url}" alt="Photo envoyée">`:`<p class="note">${esc(DEMO)}</p>`}</div>`;
@@ -605,7 +605,13 @@ ${SR?'':'<p class="sm mut">Astuce : touchez le micro du clavier pour dicter.</p>
   if(r.amount!=null&&/depens|achat|achete|paye|ticket|facture|euro|€/i.test(noAcc(v))&&!r.time){exForm(null,{id:uid(),label:r.title,amount:String(r.amount).replace('.',','),date:r.date||TODAY(),paidBy:me.name,child:r.child,settled:false});toast('Vérifiez, puis enregistrez.');return}
   evForm(null,{id:uid(),title:r.title,date:r.date||TMR(),time:r.time,place:'',child:r.child,prepare:r.prepare,done:[]});toast(r.date?'Vérifiez, puis enregistrez.':'Pas de date entendue : demain par défaut.')};
 }
-/* ---------- lecture des photos, captures et textes (sur le téléphone) ---------- */
+/* ---------- lecture des photos, captures et textes ---------- */
+const AI_URL='';/* adresse du serveur de lecture par IA (Cloudflare Worker) : vide = lecture sur le téléphone seulement */
+async function aiRead(file,hint){
+ const blob=await shrink(file);const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
+ try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64,mime:'image/jpeg',today:TODAY(),kids:(fam.kids||[]).map(k=>k.name),hint}),signal:ctl.signal});if(!r.ok)throw new Error('ia '+r.status);return await r.json()}finally{clearTimeout(to)}}
+
 let tessP=null;
 function loadTess(){if(window.Tesseract)return Promise.resolve();if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>res();s.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.appendChild(s)});return tessP}
 async function loadImg(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();return im}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}
@@ -712,9 +718,11 @@ function looksTicket(raw){const n=noAcc(String(raw).toLowerCase());let s=0;
 function extractTicket(raw){
  const lines=String(raw).replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);const nums=l=>[...noAcc(l.toLowerCase()).matchAll(/(\d{1,5})[.,](\d{2})(?!\d)/g)].map(m=>parseFloat(m[1]+'.'+m[2]));
  let amount=0;for(const l of lines){const n=noAcc(l.toLowerCase());if(/\b(total|ttc|a payer|net a payer|montant|cb|carte)\b/.test(n)&&!/sous-total|tva|ht\b|rendu|economie/.test(n)){const v=nums(l);if(v.length)amount=Math.max(amount,...v)}}
- if(!amount){const all=lines.flatMap(nums);if(all.length)amount=Math.max(...all.filter(v=>v<5000))}
+ if(!amount){const eurL=lines.filter(l=>/€|eur\b/i.test(l)).flatMap(nums).filter(v=>v<5000);const all=eurL.length?eurL:lines.flatMap(nums).filter(v=>v<5000);if(all.length)amount=Math.max(...all)}
+ if(!amount){const m=noAcc(lines.join(' ').toLowerCase()).match(/(\d{1,4})\s?(?:€|eur)/);if(m)amount=+m[1]}
  let date='';for(const l of lines){const m=l.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);if(m){let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(!isNaN(d)&&d<=add(now(),1)){date=ymd(d);break}}}
- const merchant=(lines.find(l=>/[a-zA-Z]{3,}/.test(l)&&!/ticket|bienvenue|facture|siret|tel|www|http|@/i.test(l))||'').replace(/[^\p{L}\p{N}' &-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,30);
+ if(!date){const f=findDate(noAcc(lines.join(' ').toLowerCase()));if(f&&f.date<=add(now(),1))date=ymd(f.date)}
+ const merchant=(lines.find(l=>/[a-zA-Z]{3,}/.test(l)&&!/ticket|bienvenue|facture|siret|tel|www|http|@|^\d|paiement|virement|envoy|re[çc]u|confirm|commande|total|montant|^\W*\d{1,2}[:h]\d{2}/i.test(l))||'').replace(/[^\p{L}\p{N}' &-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,30);
  const n=noAcc(lines.join(' ').toLowerCase());
  const CAT=[[/pharmacie|parapharm/,'Pharmacie'],[/decathlon|intersport|go sport|sport 2000/,'Sport'],[/librairie|papeterie|cultura|fnac|bureau vallee|cahier|stylo|classeur/,'Fournitures scolaires'],[/cantine|restauration scolaire|periscolaire/,'Cantine / périscolaire'],[/kiabi|h&m|zara|vertbaudet|okaidi|jacadi|tape a l'oeil|chaussure|vetement/,'Vêtements'],[/medecin|pediatre|dentiste|orthodont|ophtalm|consultation|honoraires/,'Santé'],[/jouet|king jouet|la grande recre|joueclub/,'Jouets / cadeau'],[/coiffure|coiffeur/,'Coiffeur']];
  const cat=(CAT.find(([re])=>re.test(n))||[])[1];
@@ -722,12 +730,12 @@ function extractTicket(raw){
  return {label:label.slice(0,60),amount:Math.round(amount*100)/100,date:date||TODAY(),child:kidIn(n)};
 }
 const readingUI=(url,label,pct)=>shot(url,true)+think(label,'owl-surprised')+(pct!=null?`<div class="prog" aria-hidden="true"><div style="width:${Math.round(pct*100)}%"></div></div>`:'');
-async function readAny(text,url,hint){
+async function readAny(text,url,hint,pre){
  sheetBusy=false;const ticket=hint==='ticket'||(hint!=='note'&&looksTicket(text));
- const raw=`<details style="font-size:13px"><summary class="mut" style="cursor:pointer">Texte lu par Hulotte</summary><p style="white-space:pre-wrap;margin-top:8px;color:var(--mut)">${esc(text.trim().slice(0,1500))}</p></details>`;
+ const raw=!text?'':`<details style="font-size:13px"><summary class="mut" style="cursor:pointer">Texte lu par Hulotte</summary><p style="white-space:pre-wrap;margin-top:8px;color:var(--mut)">${esc(text.trim().slice(0,1500))}</p></details>`;
  if(ticket){const r=extractTicket(text);if(r.amount>0){exForm(null,{id:uid(),label:r.label,amount:String(r.amount).replace('.',','),date:r.date,paidBy:me.name,child:r.child,settled:false});toast('Ticket lu. Vérifiez le montant, puis enregistrez.','owl-happy');return}
   sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de montant sur ce ticket.</p>${raw}<button class="btn" type="button" id="man">Ajouter la dépense à la main</button>`,'Résultat');$('man').onclick=()=>exForm();return}
- const found=extractNote(text);
+ const found=pre||extractNote(text);
  if(!found.length){const first=text.split('\n').map(s=>s.trim()).find(s=>s.length>3)||'';
   sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de date dans ce ${url?'mot':'texte'}.</p>${url?'<p class="sm mut">Les mots écrits à la main se lisent mal. Pour un mot imprimé : bien à plat, à la lumière, cadré au plus près. Vous pouvez aussi compléter à la main, la fiche est déjà pré-remplie.</p>':''}${raw}<div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="man">Compléter à la main</button></div>`,'Résultat');
   $('no').onclick=closeSheet;$('man').onclick=()=>evForm(null,{id:uid(),title:cap(first.slice(0,80)),date:TMR(),time:'',place:'',child:kidIn(noAcc(text.toLowerCase())),prepare:findPrep(text),done:[]});return}
@@ -738,19 +746,26 @@ async function readAny(text,url,hint){
 async function readPhoto(file,hint){
  const url=URL.createObjectURL(file);
  if(sample){if(hint==='ticket')return readTicket(url,file);return readNote(url,async()=>{const b=await shrink(file);return await sample.json(P_NOTE("Voici la photo ou la capture d'un mot reçu par des parents."),{images:[b]})})}
- sheetBusy=true;sheet(readingUI(url,'Hulotte lit la photo…',0),'Lecture');
+ sheetBusy=true;sheet(readingUI(url,'Hulotte lit la photo…',AI_URL?null:0),'Lecture');
+ if(AI_URL){try{const r=await aiRead(file,hint);sheetBusy=false;
+   if(r.kind==='expense'||(hint==='ticket'&&r.expense)){const x=r.expense||{};const a=Number(x.amount);exForm(null,{id:uid(),label:String(x.label||'Dépense').slice(0,60),amount:a>0?String(Math.round(a*100)/100).replace('.',','):'',date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:TODAY(),paidBy:me.name,child:(fam.kids||[]).find(k=>k.name.toLowerCase()===String(x.child||'').toLowerCase())?.name||'',settled:false});toast(a>0?'Lu. Vérifiez le montant, puis enregistrez.':'Indiquez le montant, puis enregistrez.','owl-happy');return}
+   if(hint==='ticket'){exForm();toast("Je n'ai pas trouvé de montant : complétez la dépense.");return}
+   const found=cleanEv(r);if(found.length===1){evForm(null,found[0]);toast('Mot lu. Vérifiez, puis enregistrez.','owl-happy');return}
+   if(found.length>1){return readAny('',url,'note',found)}
+   sheet(shot(url)+`<p>Je n'ai rien trouvé à noter sur cette photo.</p>${r.text?`<p class="sm mut" style="white-space:pre-wrap">${esc(String(r.text).slice(0,600))}</p>`:''}<div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="man">Ajouter à la main</button></div>`,'Résultat');$('no').onclick=closeSheet;$('man').onclick=()=>evForm();return}
+  catch(e){sheetBusy=true;sheet(readingUI(url,'Hulotte lit la photo…',0),'Lecture')}}
  let text='';try{text=await ocr(file,p=>{const b=document.querySelector('.sheet .prog div');if(b)b.style.width=Math.round(p*100)+'%'})}
  catch(e){sheetBusy=false;sheet(shot(url)+`<p class="err">${navigator.onLine?"La lecture n'a pas pu démarrer.":"Il faut une connexion internet la première fois pour lire une photo."} Vous pouvez ajouter à la main.</p><div class="row"><button class="btn ghost" type="button" id="m1">Événement</button><button class="btn ghost" type="button" id="m2">Dépense</button></div>`,'Lecture');$('m1').onclick=()=>evForm();$('m2').onclick=()=>exForm();return}
  sheetBusy=false;
  if(text.replace(/\s/g,'').length<8){sheet(shot(url)+`<p>Je n'arrive pas à lire de texte sur cette photo. Prenez-la de plus près, bien à plat et à la lumière, ou collez le texte.</p><div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="again">Reprendre une photo</button></div>`,'Lecture');$('no').onclick=closeSheet;$('again').onclick=()=>{closeSheet();$('pic').click()};return}
  readAny(text,url,hint);
 }
-function pasteForm(){
+function pasteForm(hint){
  sheet(`<h2 style="font-size:20px">Coller un message</h2><p class="sm mut">Copiez le message de l'école, d'un groupe WhatsApp, de Pronote ou d'un e-mail, puis collez-le ici. Hulotte trouve les dates et ce qu'il faut préparer.</p>
 <form id="pF" style="display:flex;flex-direction:column;gap:12px"><textarea id="pX" rows="7" maxlength="4000" style="font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;resize:vertical" placeholder="Chers parents, la piscine reprend jeudi 8 janvier à 10 h. Prévoir maillot, bonnet et serviette."></textarea>
 <button class="btn ghost" type="button" id="pPaste">Coller depuis le presse-papiers</button><p class="err" id="pE"></p><button class="btn" type="submit">Lire le message</button></form>`,'Coller un message');
  $('pPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t)$('pX').value=t;else $('pE').textContent='Le presse-papiers est vide.'}catch(e){$('pE').textContent='Appuyez longuement dans la case, puis « Coller ».'}};
- $('pF').onsubmit=e=>{e.preventDefault();const t=$('pX').value.trim();if(t.length<6){$('pE').textContent='Collez le message à lire.';return}readAny(t,null,null)};
+ $('pF').onsubmit=e=>{e.preventDefault();const t=$('pX').value.trim();if(t.length<6){$('pE').textContent='Collez le message à lire.';return}readAny(t,null,hint||null)};
 }
 function askPhoto(){
  const I=(d)=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -760,9 +775,9 @@ function askPhoto(){
 <button type="button" id="pPas">${I('<rect x="7" y="4" width="10" height="4" rx="1"/><path d="M8 6H6v14h12V6h-2M9 12h6M9 16h4"/>')}Coller un message<small>WhatsApp, Pronote, e-mail</small></button>
 <button type="button" id="say">${I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}Le dire<small>« Lundi midi, dentiste »</small></button></div>
 <div class="row" style="justify-content:center;gap:18px"><button class="lnk" type="button" data-new="ev">Événement à la main</button><button class="lnk" type="button" data-new="ex">Dépense à la main</button></div>`,'Ajouter');
- $('pCam').onclick=()=>{photoKind='';closeSheet();$('pic').setAttribute('capture','environment');$('pic').click()};
- $('pLib').onclick=()=>{photoKind='';closeSheet();$('pic').removeAttribute('capture');$('pic').click()};
- $('pPas').onclick=pasteForm;
+ $('pCam').onclick=()=>{photoKind=tab==='money'?'ticket':'';closeSheet();$('pic').setAttribute('capture','environment');$('pic').click()};
+ $('pLib').onclick=()=>{photoKind=tab==='money'?'ticket':'';closeSheet();$('pic').removeAttribute('capture');$('pic').click()};
+ $('pPas').onclick=()=>pasteForm(tab==='money'?'ticket':null);
 }
 
 /* ---------- événements ---------- */
@@ -772,7 +787,7 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
  if(t.id==='obNew')return onboardNew();
  if(t.id==='obJoin')return onboardJoin();
- if(d.photo){photoKind=d.photo==='ticket'?'ticket':'';if(d.photo==='lib')$('pic').removeAttribute('capture');else $('pic').setAttribute('capture','environment');return $('pic').click()}
+ if(d.photo){photoKind=(d.photo==='ticket'||tab==='money')?'ticket':'';if(d.photo==='lib')$('pic').removeAttribute('capture');else $('pic').setAttribute('capture','environment');return $('pic').click()}
  if(t.id==='demo'){if(sample)return readNote(null,async()=>await sample.json(P_NOTE("Voici le texte d'un mot reçu par des parents :\n"+DEMO)));sheetBusy=true;sheet(shot(null,true)+think('Hulotte lit le mot…','owl-surprised'),'Lecture');setTimeout(()=>{sheetBusy=false;readAny(DEMO.replace('Léa',(fam.kids||[])[0]?.name||'Léa'),null,'note')},1400);return}
  if(d.new==='ev'){if(d.date)selDay=d.date;return evForm()}
  if(d.new==='ex')return exForm();
