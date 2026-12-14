@@ -590,20 +590,26 @@ function parseSay(raw){
 }
 function sayForm(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- sheet(`<h2 style="font-size:20px">Dites-le à Hulotte</h2><p class="sm mut">Par exemple : « Lundi midi, rendez-vous chez le dentiste pour Léa » ou « Dépense de 26 euros, fournitures scolaires ».</p>
-<form id="sF" style="display:flex;flex-direction:column;gap:12px;margin-top:10px"><div class="row" style="align-items:stretch"><textarea id="sT" rows="3" maxlength="300" style="flex:1;font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;resize:none" placeholder="Écrivez, ou touchez le micro"></textarea>${SR?'<button class="btn sm2" type="button" id="sMic" aria-label="Parler" style="width:52px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':''}</div>
-${SR?'':'<p class="sm mut">Astuce : touchez le micro du clavier pour dicter.</p>'}<p class="err" id="sE"></p><button class="btn" type="submit">Continuer</button></form>`,'Dire ou écrire');
+ const useSR=!!SR&&!(isIOS()&&standalone())&&!ls.get('h.noSR',false);/* dans l'appli installée sur iPhone, Apple bloque la reconnaissance : on passe par le micro du clavier */
+ sheet(`<h2 style="font-size:20px">Dites-le à Hulotte</h2><p class="sm mut">Par exemple : « Lundi midi, dentiste pour Léa » ou « 26 euros de fournitures pour Tom ».</p>
+<form id="sF" style="display:flex;flex-direction:column;gap:10px;margin-top:6px"><div class="row" style="align-items:stretch"><textarea id="sT" rows="3" maxlength="300" style="flex:1;font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;resize:none" placeholder="${useSR?'Touchez le micro et parlez':'Touchez ici, puis le micro du clavier 🎤'}"></textarea>${useSR?'<button class="btn sm2" type="button" id="sMic" aria-label="Parler" style="width:56px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':''}</div>
+<p class="sm" id="sTip" style="color:var(--ork)">${useSR?'':"Sur iPhone : touchez la case, puis l'icône micro en bas du clavier, et parlez."}</p>
+<div id="sPrev" class="card" style="display:none;font-size:14px"></div><p class="err" id="sE"></p><button class="btn" type="submit">Ajouter</button></form>`,'Dire ou écrire');
+ const prev=()=>{const v=$('sT').value.trim();const b=$('sPrev');if(!v){b.style.display='none';return}const r=parseSay(v);const isEx=r.amount!=null&&!r.time&&/depens|achat|achete|paye|ticket|facture|euro|€/i.test(noAcc(v));
+  b.style.display='block';b.innerHTML=isEx?`<b>Dépense</b> · ${esc(r.title)} · ${eur(r.amount)}${r.child?' · '+esc(r.child):''}`:`<b>${esc(r.title)}</b><br><span class="mut">${esc(r.date?cap(longDate(parse(r.date))):'Demain (aucune date entendue)')}${r.time?' · '+timeTxt(r.time):''}${r.child?' · '+esc(r.child):''}${r.prepare.length?' · à préparer : '+esc(r.prepare.join(', ')):''}</span>`};
+ $('sT').addEventListener('input',prev);
  setTimeout(()=>{try{$('sT').focus()}catch(e){}},250);
  let rec=null;
- if(SR)$('sMic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;const base=$('sT').value?$('sT').value+' ':'';
-  rec.onresult=ev=>{let x='';for(const r of ev.results)x+=r[0].transcript;$('sT').value=base+x};
-  rec.onerror=ev=>{$('sE').textContent=ev.error==='not-allowed'?"Autorisez le micro pour Hulotte, ou utilisez le micro du clavier.":"Je n'ai pas bien entendu. Réessayez."};
-  rec.onend=()=>{rec=null;$('sMic')&&$('sMic').classList.remove('ghost');if($('sT').value.trim())$('sF').requestSubmit()};
-  $('sMic').classList.add('ghost');try{rec.start()}catch(e){rec=null}};
+ if(useSR)$('sMic').onclick=()=>{if(rec){rec.stop();return}try{rec=new SR()}catch(e){rec=null;return fallback()}rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;const base=$('sT').value?$('sT').value+' ':'';let got=false;
+  rec.onresult=ev=>{let x='';for(const r of ev.results)x+=r[0].transcript;got=true;$('sT').value=base+x;prev()};
+  rec.onerror=ev=>{if(ev.error==='no-speech'){$('sE').textContent="Je n'ai rien entendu. Touchez le micro et parlez juste après.";return}fallback()};
+  rec.onend=()=>{rec=null;const m=$('sMic');if(m){m.classList.remove('ghost');m.setAttribute('aria-label','Parler')}$('sTip').textContent=got?'':$('sTip').textContent};
+  $('sMic').classList.add('ghost');$('sTip').textContent='J\'écoute… touchez à nouveau pour arrêter.';try{rec.start()}catch(e){rec=null;fallback()}};
+ function fallback(){ls.set('h.noSR',true);const m=$('sMic');if(m)m.remove();$('sE').textContent='';$('sTip').textContent="Le micro de l'appli n'est pas disponible ici : touchez la case, puis l'icône micro du clavier.";try{$('sT').focus()}catch(e){}}
  $('sF').onsubmit=x=>{x.preventDefault();const v=$('sT').value.trim();if(!v){$('sE').textContent='Dites ou écrivez ce qu\'il faut noter.';return}
   const r=parseSay(v);
-  if(r.amount!=null&&/depens|achat|achete|paye|ticket|facture|euro|€/i.test(noAcc(v))&&!r.time){exForm(null,{id:uid(),label:r.title,amount:String(r.amount).replace('.',','),date:r.date||TODAY(),paidBy:me.name,child:r.child,settled:false});toast('Vérifiez, puis enregistrez.');return}
-  evForm(null,{id:uid(),title:r.title,date:r.date||TMR(),time:r.time,place:'',child:r.child,prepare:r.prepare,done:[]});toast(r.date?'Vérifiez, puis enregistrez.':'Pas de date entendue : demain par défaut.')};
+  if(r.amount!=null&&/depens|achat|achete|paye|ticket|facture|euro|€/i.test(noAcc(v))&&!r.time){closeSheet();safe(store.putEx({id:uid(),label:r.title,amount:Math.round(r.amount*100)/100,date:r.date&&r.date<=TODAY()?r.date:TODAY(),paidBy:me.name,child:r.child,settled:false,by:me.name})).then(()=>toast(`Dépense ajoutée : ${eur(r.amount)}.`,'owl-happy'));return}
+  closeSheet();safe(store.putEv({id:uid(),title:r.title,date:r.date||TMR(),time:r.time,place:'',child:r.child,prepare:r.prepare,done:[],by:me.name})).then(()=>toast(`Ajouté : ${r.title}, ${dShort(r.date||TMR())}${r.time?' à '+timeTxt(r.time):''}.`,'owl-happy'))};
 }
 /* ---------- lecture des photos, captures et textes ---------- */
 const AI_URL='';/* adresse du serveur de lecture par IA (Cloudflare Worker) : vide = lecture sur le téléphone seulement */
@@ -678,6 +684,7 @@ const TITLES=[
 ];
 function guessTitle(n,orig){for(const[re,f]of TITLES){const m=n.match(re);if(m){const t=f(m);return cap(fixAcc(t))}}
  const w=orig.replace(/\b(le|ce|du|au)\b.*$/i,'').split(/\s+/).filter(Boolean).slice(0,6).join(' ');return cap((w||orig).replace(/[.,;:!]+$/,'').slice(0,60))}
+function keepCase(t,orig){const ow=String(orig).split(/[\s,.;:!?()]+/).filter(Boolean);return t.split(' ').map((w,i)=>{if(i===0)return w;const f=ow.find(o=>noAcc(o.toLowerCase())===noAcc(w.toLowerCase()));return f&&/^[A-ZÀ-Ý]/.test(f)?f:w}).join(' ')}
 const ACC={'musee':'musée','theatre':'théâtre','foret':'forêt','ecole':'école','fete':'fête','noel':'Noël','cinema':'cinéma','beaux-arts':'Beaux-Arts','bibliotheque':'bibliothèque','eglise':'église','planetarium':'planétarium','cite':'cité','mediatheque':'médiathèque','zoo':'zoo','piscine':'piscine','ferme':'ferme','chateau':'château','reunion':'réunion','pedagogique':'pédagogique','rentree':'rentrée','annee':'année','decouverte':'découverte','competition':'compétition','entrainement':'entraînement'};
 const fixAcc=t=>t.split(' ').map(w=>ACC[w.toLowerCase()]??w).join(' ');
 function findPlace(n,orig){
@@ -699,8 +706,10 @@ function extractNote(raw,ref){
  const evs=[];let cur=null;
  parts.forEach((p,i)=>{const n=N[i];const f=findDate(n,ref);
   if(f){const dl=DEADLINE.test(n);let title;
-   if(dl){const m=n.match(/\b(rendre|retourner|rapporter|signer|payer|regler|remettre|donner)\b\s*([^.\n]{0,50}?)\s*\b(avant|au plus tard|d'ici|jusqu'au|pour)\b/);const verb={regler:'Régler',retourner:'Retourner',rapporter:'Rapporter',signer:'Signer',payer:'Payer',rendre:'Rendre',remettre:'Remettre',donner:'Donner'}[m[1]];const o=m.index+m[0].indexOf(m[1])+m[1].length;const obj=p.slice(o,o+(m[0].length-m[0].indexOf(m[1])-m[1].length)).replace(/\s*(avant|au plus tard|d'ici|jusqu'au|pour)\s*$/i,'').trim();title=(verb+' '+obj).replace(/\s+/g,' ').trim()}
-   else title=guessTitle(n,p.replace(/^(chers parents,?|bonjour,?|madame, monsieur,?)\s*/i,''));
+   if(dl){const m=n.match(/\b(rendre|retourner|rapporter|signer|payer|regler|remettre|donner)\b\s*([^.\n]{0,50}?)\s*\b(avant|au plus tard|d'ici|jusqu'au|pour)\b/);const verb={regler:'Régler',retourner:'Retourner',rapporter:'Rapporter',signer:'Signer',payer:'Payer',rendre:'Rendre',remettre:'Remettre',donner:'Donner'}[m[1]];const o=m.index+m[0].indexOf(m[1])+m[1].length;let obj=p.slice(o,o+(m[0].length-m[0].indexOf(m[1])-m[1].length)).replace(/\s*(avant|au plus tard|d'ici|jusqu'au|pour)\s*$/i,'').trim();
+    if(obj.replace(/[^a-zA-Zà-ÿ]/g,'').length<3){const k=n.match(/\b(participation|cotisation|cantine|autorisation|coupon|fiche|dossier|cheque|inscription|adhesion|photos?)\b/);obj=k?({participation:'la participation',cotisation:'la cotisation',cantine:'la cantine',autorisation:"l'autorisation",coupon:'le coupon',fiche:'la fiche',dossier:'le dossier',cheque:'le chèque',inscription:"l'inscription",adhesion:"l'adhésion",photo:'les photos',photos:'les photos'})[k[1]]:''}
+    const am=n.match(/(\d{1,4}(?:[.,]\d{1,2})?)\s?(?:€|euros?)/);title=(verb+' '+obj).replace(/\s+/g,' ').trim()+(am&&/payer|regler|donner/.test(m[1])?` (${am[1].replace('.',',')} €)`:'')}
+   else title=keepCase(guessTitle(n,p.replace(/^(chers parents,?|bonjour,?|madame, monsieur,?)\s*/i,'')),p);
    const e={title:title.slice(0,80),date:ymd(f.date),time:dl?'':findTime(n),place:dl?'':findPlace(n,p),child,prepare:dl?[]:findPrep(p),dl};
    if(cur&&!dl&&cur.date===e.date&&!cur.dl){if(!cur.time)cur.time=e.time;if(!cur.place)cur.place=e.place;cur.prepare=[...new Set([...cur.prepare,...e.prepare])].slice(0,8);return}
    evs.push(e);if(!dl)cur=e}
@@ -730,18 +739,49 @@ function extractTicket(raw){
  return {label:label.slice(0,60),amount:Math.round(amount*100)/100,date:date||TODAY(),child:kidIn(n)};
 }
 const readingUI=(url,label,pct)=>shot(url,true)+think(label,'owl-surprised')+(pct!=null?`<div class="prog" aria-hidden="true"><div style="width:${Math.round(pct*100)}%"></div></div>`:'');
-async function readAny(text,url,hint,pre){
- sheetBusy=false;const ticket=hint==='ticket'||(hint!=='note'&&looksTicket(text));
+function findMoney(txt,ev){
+ const n=noAcc(String(txt||'').toLowerCase());const out=[];
+ for(const m of n.matchAll(/(\d{1,4}(?:[.,]\d{1,2})?)\s?(?:€|euros?\b)/g)){
+  const a=parseFloat(m[1].replace(',','.'));if(!(a>0)||a>2000||out.some(o=>o.amount===a))continue;
+  const ctx=n.slice(Math.max(0,m.index-70),m.index+m[0].length+40);
+  const W=[[/atelier/,'atelier'],[/cantine|repas/,'cantine'],[/cooperative/,'coopérative scolaire'],[/photo/,'photos de classe'],[/cotisation|adhesion|licence|inscription/,'inscription'],[/assurance/,'assurance scolaire'],[/transport|bus|car\b/,'transport'],[/entree|billet|place/,'entrée'],[/participation|cout|prix|tarif|somme|montant|cheque|regler|payer/,'participation']];
+  const w=(W.find(([re])=>re.test(ctx))||[])[1]||'participation';
+  out.push({id:uid(),label:cap(((ev?ev.title+' · ':'')+w).slice(0,60)),amount:Math.round(a*100)/100,date:ev?.date&&ev.date<=TODAY()?ev.date:TODAY(),paidBy:me?.name||'',child:ev?.child||kidIn(n),settled:false})}
+ return out.slice(0,4)}
+const dShort=k=>{const d=parse(k);return (k===TODAY()?"aujourd'hui":k===TMR()?'demain':J[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()])};
+function summarize(evs,money){
+ const main=evs.find(e=>!/^(rendre|retourner|rapporter|signer|payer|régler|remettre|donner)\b/i.test(e.title))||evs[0];const parts=[];
+ if(main)parts.push(`${main.title}${main.child?' pour '+main.child:''}, ${dShort(main.date)}${main.time?' à '+timeTxt(main.time):''}${main.place?' ('+main.place.toLowerCase()+')':''}.`);
+ if(main&&(main.prepare||[]).length)parts.push('À préparer : '+main.prepare.join(', ').toLowerCase()+'.');
+ evs.filter(e=>e!==main).forEach(e=>parts.push(`${e.title}, ${dShort(e.date)}.`));
+ if(money.length)parts.push('À payer : '+money.map(x=>eur(x.amount)+' ('+x.label.split(' · ').pop()+')').join(', ')+'.');
+ return parts.join(' ')}
+function showResults(url,text,evs,money,summary){
+ sheetBusy=false;
+ const raw=!text?'':`<details style="font-size:13px"><summary class="mut" style="cursor:pointer">Texte lu par Hulotte</summary><p style="white-space:pre-wrap;margin-top:8px;color:var(--mut)">${esc(String(text).trim().slice(0,1500))}</p></details>`;
+ const sum=summary||summarize(evs,money);
+ sheet((url?shot(url):'')+`<div class="mood" style="margin-top:0"><svg class="owl" width="44" height="44" aria-hidden="true"><use href="#owl-happy"/></svg><p class="bub" style="font-weight:400">${esc(sum)}</p></div>
+${evs.length?`<h3 style="font-size:15px">Dans l'agenda</h3><div class="list">${evs.map((e,i)=>`<div class="row" style="align-items:flex-start;gap:10px" data-rowev="${i}"><input type="checkbox" class="pick" data-i="${i}" checked aria-label="Ajouter ${esc(e.title)}" style="width:22px;min-height:22px;margin-top:18px;accent-color:var(--or)"><div style="flex:1">${evCard(e,false,.05+i*.08)}<button class="lnk" type="button" data-fixev="${i}" style="min-height:30px;padding:2px 0">Modifier avant d'ajouter</button></div></div>`).join('')}</div>`:''}
+${money.length?`<h3 style="font-size:15px">Dans les dépenses</h3><div class="list">${money.map((x,i)=>`<label class="card exp" style="cursor:pointer"><span class="row" style="gap:10px"><input type="checkbox" class="pickx" data-i="${i}" checked style="width:22px;min-height:22px;accent-color:var(--or)"><span style="display:flex;flex-direction:column"><b style="font-weight:600">${esc(x.label)}</b><span class="meta">${x.child?esc(x.child)+' · ':''}payé par ${esc(x.paidBy)}</span></span></span><span class="amt">${eur(x.amount)}</span></label>`).join('')}</div>`:''}
+${raw}<div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Tout ajouter</button></div>`,'Résultat');
+ $('no').onclick=closeSheet;
+ document.querySelectorAll('[data-fixev]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fixev;const keepE=evs.filter((_,k)=>k!==i&&document.querySelector(`.pick[data-i="${k}"]`)?.checked);const keepM=money.filter((_,k)=>document.querySelector(`.pickx[data-i="${k}"]`)?.checked);
+  (async()=>{for(const e of keepE)await safe(store.putEv(e));for(const x of keepM)await safe(store.putEx(x))})();evForm(null,evs[i])});
+ $('yes').onclick=async()=>{const pe=evs.filter((_,i)=>document.querySelector(`.pick[data-i="${i}"]`)?.checked);const pm=money.filter((_,i)=>document.querySelector(`.pickx[data-i="${i}"]`)?.checked);closeSheet();
+  for(const e of pe)await safe(store.putEv(e));for(const x of pm)await safe(store.putEx(x));selDay=null;
+  toast(pe.length||pm.length?[pe.length?`${pe.length} dans l'agenda`:'',pm.length?`${pm.length} dans les dépenses`:''].filter(Boolean).join(', ')+'. Je préviens la famille la veille.':'Rien ajouté.','owl-proud')};
+}
+async function readAny(text,url,hint,pre,preMoney,summary){
+ sheetBusy=false;const ticket=hint==='ticket'||(hint!=='note'&&!pre&&looksTicket(text));
  const raw=!text?'':`<details style="font-size:13px"><summary class="mut" style="cursor:pointer">Texte lu par Hulotte</summary><p style="white-space:pre-wrap;margin-top:8px;color:var(--mut)">${esc(text.trim().slice(0,1500))}</p></details>`;
  if(ticket){const r=extractTicket(text);if(r.amount>0){exForm(null,{id:uid(),label:r.label,amount:String(r.amount).replace('.',','),date:r.date,paidBy:me.name,child:r.child,settled:false});toast('Ticket lu. Vérifiez le montant, puis enregistrez.','owl-happy');return}
-  sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de montant sur ce ticket.</p>${raw}<button class="btn" type="button" id="man">Ajouter la dépense à la main</button>`,'Résultat');$('man').onclick=()=>exForm();return}
- const found=pre||extractNote(text);
- if(!found.length){const first=text.split('\n').map(s=>s.trim()).find(s=>s.length>3)||'';
-  sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de date dans ce ${url?'mot':'texte'}.</p>${url?'<p class="sm mut">Les mots écrits à la main se lisent mal. Pour un mot imprimé : bien à plat, à la lumière, cadré au plus près. Vous pouvez aussi compléter à la main, la fiche est déjà pré-remplie.</p>':''}${raw}<div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="man">Compléter à la main</button></div>`,'Résultat');
+  sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de montant.</p>${raw}<button class="btn" type="button" id="man">Ajouter la dépense à la main</button>`,'Résultat');$('man').onclick=()=>exForm();return}
+ const found=pre||extractNote(text);const main=found.find(e=>!/^(rendre|retourner|rapporter|signer|payer|régler|remettre|donner)\b/i.test(e.title))||found[0];
+ const money=preMoney||findMoney(text,main);
+ if(!found.length&&!money.length){const first=text.split('\n').map(s=>s.trim()).find(s=>s.length>3)||'';
+  sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de date dans ce ${url?'mot':'texte'}.</p>${url&&!AI_URL?'<p class="sm mut">L\'écriture à la main se lit mal sans la lecture par IA. Pour un mot imprimé : bien à plat, à la lumière, cadré au plus près.</p>':''}${raw}<div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="man">Compléter à la main</button></div>`,'Résultat');
   $('no').onclick=closeSheet;$('man').onclick=()=>evForm(null,{id:uid(),title:cap(first.slice(0,80)),date:TMR(),time:'',place:'',child:kidIn(noAcc(text.toLowerCase())),prepare:findPrep(text),done:[]});return}
- if(found.length===1){evForm(null,found[0]);toast('Mot lu. Vérifiez, puis enregistrez.','owl-happy');return}
- sheet((url?shot(url):'')+think(`J'ai trouvé ${found.length} choses à noter`,'owl-happy')+`<div class="list">${found.map((e,i)=>`<label class="row" style="align-items:flex-start;gap:10px"><input type="checkbox" class="pick" data-i="${i}" checked style="width:22px;min-height:22px;margin-top:18px;accent-color:var(--or)"><div style="flex:1">${evCard(e,false,.1+i*.1)}</div></label>`).join('')}</div>${raw}<div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Ajouter à l'agenda</button></div>`,'Résultat');
- $('no').onclick=closeSheet;$('yes').onclick=async()=>{const pick=[...document.querySelectorAll('.pick')].filter(x=>x.checked).map(x=>found[+x.dataset.i]);closeSheet();for(const e of pick)await safe(store.putEv(e));selDay=null;toast(pick.length?"C'est noté. Je préviens la famille la veille.":'Rien ajouté.','owl-proud')};
+ showResults(url,text,found,money,summary);
 }
 async function readPhoto(file,hint){
  const url=URL.createObjectURL(file);
@@ -750,8 +790,9 @@ async function readPhoto(file,hint){
  if(AI_URL){try{const r=await aiRead(file,hint);sheetBusy=false;
    if(r.kind==='expense'||(hint==='ticket'&&r.expense)){const x=r.expense||{};const a=Number(x.amount);exForm(null,{id:uid(),label:String(x.label||'Dépense').slice(0,60),amount:a>0?String(Math.round(a*100)/100).replace('.',','):'',date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:TODAY(),paidBy:me.name,child:(fam.kids||[]).find(k=>k.name.toLowerCase()===String(x.child||'').toLowerCase())?.name||'',settled:false});toast(a>0?'Lu. Vérifiez le montant, puis enregistrez.':'Indiquez le montant, puis enregistrez.','owl-happy');return}
    if(hint==='ticket'){exForm();toast("Je n'ai pas trouvé de montant : complétez la dépense.");return}
-   const found=cleanEv(r);if(found.length===1){evForm(null,found[0]);toast('Mot lu. Vérifiez, puis enregistrez.','owl-happy');return}
-   if(found.length>1){return readAny('',url,'note',found)}
+   const found=cleanEv(r);const kidN=c=>(fam.kids||[]).find(k=>k.name.toLowerCase()===String(c||'').toLowerCase())?.name||'';
+   const money=(Array.isArray(r.expenses)?r.expenses:[]).filter(x=>Number(x.amount)>0).slice(0,4).map(x=>({id:uid(),label:String(x.label||'Participation').slice(0,60),amount:Math.round(Number(x.amount)*100)/100,date:TODAY(),paidBy:me.name,child:kidN(x.child),settled:false}));
+   if(found.length||money.length)return showResults(url,r.text||'',found,money,r.summary?String(r.summary).slice(0,400):'');
    sheet(shot(url)+`<p>Je n'ai rien trouvé à noter sur cette photo.</p>${r.text?`<p class="sm mut" style="white-space:pre-wrap">${esc(String(r.text).slice(0,600))}</p>`:''}<div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="man">Ajouter à la main</button></div>`,'Résultat');$('no').onclick=closeSheet;$('man').onclick=()=>evForm();return}
   catch(e){sheetBusy=true;sheet(readingUI(url,'Hulotte lit la photo…',0),'Lecture')}}
  let text='';try{text=await ocr(file,p=>{const b=document.querySelector('.sheet .prog div');if(b)b.style.width=Math.round(p*100)+'%'})}

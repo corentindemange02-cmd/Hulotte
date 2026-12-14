@@ -32,10 +32,12 @@ export default {
 Voici une photo ou une capture d'écran envoyée par un parent : mot de l'école (souvent écrit à la main), cahier de liaison, affiche, message WhatsApp, Pronote, e-mail, ticket de caisse, facture ou capture de paiement.
 ${hint === 'ticket' ? "Le parent l'a envoyée depuis l'onglet Dépenses : traite-la comme une dépense." : ''}
 Lis tout, y compris l'écriture manuscrite. Déduis l'année à partir d'aujourd'hui.
+Mets-toi à la place d'un parent pressé : il veut savoir en une phrase ce qui se passe, quand, pour quel enfant, quoi préparer et combien payer.
 Réponds UNIQUEMENT avec du JSON, sans texte autour :
-- pour un mot, un message ou une affiche : {"kind":"events","events":[{"title":"titre court","date":"AAAA-MM-JJ","time":"HH:MM ou vide","place":"lieu ou vide","child":"prénom ou vide","prepare":["chose à préparer"]}]}
-  Une date limite (rendre un papier, payer) devient son propre événement, avec un titre qui dit l'action.
-- pour un ticket, une facture ou un paiement : {"kind":"expense","expense":{"label":"description courte","amount":nombre en euros,"date":"AAAA-MM-JJ ou vide","child":"prénom ou vide"}}
+- pour un mot, un message ou une affiche : {"kind":"events","summary":"une ou deux phrases simples qui résument le mot","events":[{"title":"titre court et clair (ex. Sortie au musée des Beaux-Arts, Réunion parents-profs)","date":"AAAA-MM-JJ","time":"HH:MM ou vide","place":"lieu ou vide","child":"prénom ou vide","prepare":["chose à préparer ou à apporter"]}],"expenses":[{"label":"ce qu'il faut payer (ex. Sortie au musée · participation)","amount":nombre en euros,"child":"prénom ou vide"}]}
+  Une date limite (rendre un papier, payer) devient son propre événement, avec un titre qui dit l'action (ex. Rendre l'autorisation signée).
+  Mets dans expenses chaque somme à payer ou à donner mentionnée (participation, atelier, cantine, photos de classe…). Sinon "expenses":[].
+- pour un ticket, une facture ou un paiement : {"kind":"expense","expense":{"label":"description courte (ex. Pharmacie, Chaussures de sport)","amount":nombre en euros TTC,"date":"AAAA-MM-JJ ou vide","child":"prénom ou vide"}}
 - si rien n'est exploitable : {"kind":"none","text":"ce que tu as lu"}`;
 
     const r = await fetch('https://api.anthropic.com/v1/messages', {
