@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Hulotte</title>
-<meta name="claude:search" content="Hulotte, première version d'une appli familiale : on crée sa famille, on invite l'autre parent avec un code, on photographie un mot d'école ou un ticket de caisse et l'IA remplit l'agenda partagé ou les dépenses communes. Agenda du mois avec vacances scolaires, rythme de garde, solde des dépenses, listes partagées, fiches des enfants et chouette qui change d'humeur. Style sobre noir et blanc avec une chouette.">
+<meta name="claude:search" content="Hulotte : lecture des photos, captures et messages sur le téléphone, garde alternée 2-2-3 et vacances moitié-moitié, transmissions entre parents. Première version d'une appli familiale : on crée sa famille, on invite l'autre parent avec un code, on photographie un mot d'école ou un ticket de caisse et l'IA remplit l'agenda partagé ou les dépenses communes. Agenda du mois avec vacances scolaires, rythme de garde, solde des dépenses, listes partagées, fiches des enfants et chouette qui change d'humeur. Style sobre noir et blanc avec une chouette.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calme, chaleureux, rassurant.
@@ -155,7 +155,7 @@ nav.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
 .sw input{appearance:none;width:46px;height:28px;min-height:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;padding:0;border:0;transition:background .2s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .sw input:checked{background:var(--or)}.sw input:checked::after{transform:translateX(18px)}
-.plan{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+[hidden]{display:none!important}.plan{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 </style>
 <style>
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(10,10,10,.35);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
@@ -252,14 +252,23 @@ const closeSheet=()=>{if(!sheetBusy)$('sheet').innerHTML=''};
 function sheet(inner,label){$('sheet').innerHTML=`<div class="sheet" id="bd"><div role="dialog" aria-modal="true" aria-label="${esc(label||'Fenêtre')}"><span class="grab"></span>${inner}</div></div>`;$('bd').onclick=e=>{if(e.target.id==='bd')closeSheet()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const timeTxt=t=>t?t.replace(':',' h '):'';
+const PAT={'223':[0,0,1,1,0,0,0,1,1,0,0,1,1,1],'2255':[0,0,1,1,0,0,0,0,0,1,1,1,1,1]};
+const RYTHM={we:'Un week-end sur deux',week:'Une semaine sur deux','223':'Alternance 2-2-3','2255':'Alternance 2-2-5-5'};
+function holHalf(k){const z=fam?.zone;if(fam?.holSplit!=='half'||!z||!HOL[z])return null;const h=HOL[z].find(h=>k>=h[1]&&k<h[2]);if(!h)return null;const st=parse(h[1]),en=parse(h[2]);const len=Math.round((en-st)/864e5);const mid=ymd(add(st,Math.floor(len/2)));const a=st.getFullYear()%2===0?(fam.holFirst??0):1-(fam.holFirst??0);return k<mid?a:1-a}
 function custodyOf(dateStr){
  if(!fam||!fam.custody||!fam.custody.on||parents().length<2)return null;
  const c=fam.custody,P=parents(),d=parse(dateStr);
- if((c.rhythm||'we')==='we'){const wd=d.getDay();if(wd!==0&&wd!==6)return null;const sat=wd===6?d:add(d,-1);const weeks=Math.round((sat-parse(c.start))/(7*864e5));return P[((weeks%2)+2)%2===0?c.first:1-c.first]}
+ const hh=holHalf(dateStr);if(hh!=null)return P[hh];
+ const r=c.rhythm||'we';
+ if(r==='we'){const wd=d.getDay();if(wd!==0&&wd!==6)return c.home==null?null:P[c.home];const sat=wd===6?d:add(d,-1);const weeks=Math.round((sat-parse(c.start))/(7*864e5));return P[((weeks%2)+2)%2===0?c.first:1-c.first]}
+ if(PAT[r]){const i=((Math.round((d-parse(c.start))/864e5)%14)+14)%14;return P[PAT[r][i]===0?c.first:1-c.first]}
  const sw=c.sw??1,blk=add(d,-((d.getDay()-sw+7)%7)),w=Math.round((blk-parse(c.start))/(7*864e5));return P[((w%2)+2)%2===0?c.first:1-c.first];
 }
-function cusNew(r,sw,first){const n=now();const start=r==='we'?ymd(add(n,(6-n.getDay()+7)%7)):ymd(add(n,-((n.getDay()-sw+7)%7)));return {on:true,rhythm:r,sw,start,first}}
+function cusNew(r,sw,first){const n=parse(TODAY());const start=r==='we'?ymd(add(n,(6-n.getDay()+7)%7)):PAT[r]?ymd(add(n,-((n.getDay()+6)%7))):ymd(add(n,-((n.getDay()-sw+7)%7)));return {...(fam?.custody||{}),on:true,rhythm:r,sw,start,first}}
 function cusRef(){const r=fam?.custody?.rhythm||'we';return r==='we'?ymd(add(now(),(6-now().getDay()+7)%7)):TODAY()}
+function cusFirstFor(chosen){const c=fam.custody,r=c.rhythm||'we';const nc=cusNew(r,c.sw??1,chosen);if(PAT[r]){const i=((Math.round((parse(TODAY())-parse(nc.start))/864e5)%14)+14)%14;nc.first=PAT[r][i]===0?chosen:1-chosen}return nc}
+function nextHandover(){if(parents().length<2||!fam?.custody?.on)return null;for(let n=0;n<=7;n++){const d=add(now(),n),k=ymd(d);const a=custodyOf(ymd(add(d,-1))),b=custodyOf(k);if(a&&b&&a!==b)return {date:k,to:b,from:a,n}}return null}
+const whoOf=ev=>ev.who||(parents().length>1?custodyOf(ev.date):null)||'';
 const parCol=p=>parents().indexOf(p)===0?'#5b8def':'#e8833a';
 function gcal(ev){
  const d=parse(ev.date),f=x=>ymd(x).replace(/-/g,'');let dates;
@@ -274,10 +283,20 @@ function evCard(ev,actions=true,delay=0){
 <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3>${esc(ev.title)}</h3>${ev.child?`<span class="tag" style="background:${bg};color:${fg}">${esc(ev.child)}</span>`:''}</div>
 ${ev.time||ev.place?`<span class="meta">${esc([timeTxt(ev.time),ev.place].filter(Boolean).join(' · '))}</span>`:''}
 ${(ev.prepare||[]).length?`<span class="meta">À préparer : ${esc(ev.prepare.join(', '))}</span>`:''}
+${parents().length>1&&whoOf(ev)?`<span class="meta">${whoOf(ev)==='both'?'Les deux parents':esc(whoOf(ev))+(whoOf(ev)===me?.name?' (vous)':'')} ${whoOf(ev)==='both'?'y vont':"s'en occupe"}</span>`:''}
 <span class="rem">${rem}</span>
 ${actions?`<div class="acts"><a href="${gcal(ev)}" target="_blank" rel="noopener">Google Agenda ↗</a><button type="button" data-edit="${esc(ev.id)}">Modifier</button><button type="button" data-del="${esc(ev.id)}">Supprimer</button></div>`:''}
 </div></div>`;
 }
+
+
+const ago=iso=>{const d=new Date(iso),m=Math.round((now()-d)/6e4);if(m<1)return "à l'instant";if(m<60)return 'il y a '+m+' min';if(ymd(d)===TODAY())return "aujourd'hui à "+d.getHours()+' h '+pad(d.getMinutes());if(ymd(d)===ymd(add(now(),-1)))return 'hier à '+d.getHours()+' h '+pad(d.getMinutes());return d.getDate()+' '+MOIS[d.getMonth()]};
+const TEMPL={'Sac de passage':['Doudou','Médicaments et ordonnance','Cahiers et devoirs','Affaires de sport','Carnet de santé','Vêtements prêtés à rendre'],'Sac de piscine':['Maillot','Bonnet','Serviette','Lunettes','Gel douche'],'Valise des vacances':['Pyjamas','Brosse à dents','Doudou','Chargeur','Carnet de santé','Crème solaire'],'Fournitures scolaires':['Cahiers','Stylos','Colle','Ciseaux','Trousse'],'Courses':[]};
+function handoverCard(){const h=nextHandover();if(!h||h.n>2)return '';const d=parse(h.date);const when=h.n===0?"Aujourd'hui":h.n===1?'Demain':cap(d.toLocaleDateString('fr-FR',{weekday:'long'}));
+ const bag=lists.find(l=>l.bag);const it=bag?.items||[];const dn=it.filter(x=>x.d).length;
+ return `<section class="card up" style="margin-top:14px;display:flex;flex-direction:column;gap:8px;border-left:4px solid ${parCol(h.to)}"><b style="font-size:16px">${when}, les enfants vont chez ${esc(h.to)}</b><span class="sm mut">Échange entre ${esc(h.from)} et ${esc(h.to)}.${bag?` Sac de passage : ${dn} sur ${it.length} prêt${dn>1?'s':''}.`:' Pensez au sac : doudou, médicaments, devoirs.'}</span><button class="btn sm2 ghost" type="button" id="bag" style="align-self:flex-start">${bag?'Voir le sac de passage':'Préparer le sac de passage'}</button></section>`}
+function journalSec(){if(parents().length<2)return '';const L2=(fam.journal||[]).slice(-3).reverse();
+ return `<section class="sec" id="transmissions"><div class="hd"><h2>Transmissions</h2><span class="sm mut">entre parents</span></div><div class="card" style="display:flex;flex-direction:column;gap:10px">${L2.length?L2.map(n=>`<div style="display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line);padding-bottom:8px"><span>${esc(n.t)}</span><span class="sm mut">${esc(n.by)} · ${esc(ago(n.at))}${n.child?' · '+esc(n.child):''}</span></div>`).join(''):`<p class="sm mut">Fièvre, médicament donné, devoir à finir, doudou oublié… Notez-le ici : l'autre parent le voit, sans message à rédiger.</p>`}<form class="row" id="jrF"><input id="jrT" maxlength="200" placeholder="Ex. Léa a eu 38,5 ce soir, Doliprane à 19 h" autocomplete="off" aria-label="Nouvelle transmission"><button class="btn sm2" type="submit">Noter</button></form>${(fam.journal||[]).length>3?'<button class="lnk" type="button" id="jrAll" style="align-self:flex-start">Tout l\'historique</button>':''}</div></section>`}
 
 /* ---------- vues ---------- */
 function vOnboard(){
@@ -298,10 +317,10 @@ function vHome(){
  const h=now().getHours();
  return `<div class="up" style="padding-top:20px"><span class="sm mut">${esc(cap(longDate(now())))}</span><h1 class="ttl">${h<18?'Bonjour':'Bonsoir'} ${esc(me.name)}</h1><p class="mut" style="margin-top:4px">${todo?`${todo} chose${todo>1?'s':''} à préparer pour demain.`:tm.length?'Tout est prêt pour demain.':`${sorted().length} événement${sorted().length>1?'s':''} à venir.`}</p></div>
 <div class="mood"><svg class="owl" width="52" height="52" aria-hidden="true"><use href="#${moodNow()[0]}"/></svg><p class="bub">${esc(moodNow()[1])}</p></div>
-<div class="week" role="group" aria-label="Cette semaine">${w}</div>${(()=>{const hn=holOf(TODAY());if(hn)return `<p class="holb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa76d" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>C'est ${esc(hn.replace('Vacances','les vacances'))} !</p>`;const nh=nextHol();if(nh){const dd=Math.round((parse(nh[1])-parse(TODAY()))/864e5);if(dd>0&&dd<=21)return `<p class="holb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa76d" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>${esc(nh[0])} dans ${dd} jour${dd>1?'s':''}.</p>`}return ''})()}${tmrCard}
+<div class="week" role="group" aria-label="Cette semaine">${w}</div>${handoverCard()}${(()=>{const hn=holOf(TODAY());if(hn)return `<p class="holb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa76d" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>C'est ${esc(hn.replace('Vacances','les vacances'))} !</p>`;const nh=nextHol();if(nh){const dd=Math.round((parse(nh[1])-parse(TODAY()))/864e5);if(dd>0&&dd<=21)return `<p class="holb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa76d" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>${esc(nh[0])} dans ${dd} jour${dd>1?'s':''}.</p>`}return ''})()}${tmrCard}
 <button class="btn up" type="button" data-photo="note" style="margin-top:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photographier un mot</button>
-<div class="row" style="justify-content:center;gap:18px"><button class="lnk" type="button" id="demo">Essayer avec un mot d'exemple</button><button class="lnk" type="button" data-new="ev">Ajouter à la main</button></div>
-<section class="sec"><div class="hd"><h2>${selDay?esc(cap(longDate(parse(selDay)))):'À venir'}</h2>${selDay?'<button class="lnk" type="button" id="clrDay">Tout voir</button>':''}</div><div class="list">${list.length?list.map((e,i)=>evCard(e,true,i*.05)).join(''):`<div class="empty">${selDay?'Rien ce jour-là.':`Photographiez un mot de l'école : Hulotte s'occupe du reste.<br><button class="btn sm2 ghost" type="button" id="seed" style="margin:12px auto 0">Remplir avec des exemples</button>`}</div>`}</div></section>`;
+<div class="row" style="justify-content:center;gap:14px;flex-wrap:wrap"><button class="lnk" type="button" id="demo">Essayer avec un exemple</button><button class="lnk" type="button" id="pasteL">Coller un message</button><button class="lnk" type="button" data-new="ev">À la main</button></div>
+${journalSec()}<section class="sec"><div class="hd"><h2>${selDay?esc(cap(longDate(parse(selDay)))):'À venir'}</h2>${selDay?'<button class="lnk" type="button" id="clrDay">Tout voir</button>':''}</div><div class="list">${list.length?list.map((e,i)=>evCard(e,true,i*.05)).join(''):`<div class="empty">${selDay?'Rien ce jour-là.':`Photographiez un mot de l'école : Hulotte s'occupe du reste.<br><button class="btn sm2 ghost" type="button" id="seed" style="margin:12px auto 0">Remplir avec des exemples</button>`}</div>`}</div></section>`;
 }
 function vAgenda(){
  const m=calMonth||new Date(now().getFullYear(),now().getMonth(),1);
@@ -339,7 +358,7 @@ ${ls2.length?ls2.map(l=>{const it=l.items||[];const dn=it.filter(x=>x.d).length;
 <div style="margin-top:6px">${it.map((x,j)=>`<div class="li ${x.d?'done':''}"><label><input type="checkbox" data-li="${esc(l.id)}" data-j="${j}" ${x.d?'checked':''}><span>${esc(x.t)}</span></label><button class="xbtn" type="button" data-lix="${esc(l.id)}" data-j="${j}" aria-label="Retirer ${esc(x.t)}">×</button></div>`).join('')}</div>
 <form class="row" data-ladd="${esc(l.id)}" style="margin-top:8px"><label style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" for="la-${esc(l.id)}">Ajouter à ${esc(l.name)}</label><input id="la-${esc(l.id)}" placeholder="Ajouter…" maxlength="60" autocomplete="off"><button class="btn sm2" type="submit">+</button></form>
 <div class="acts">${dn?`<button type="button" data-lclr="${esc(l.id)}">Effacer les éléments cochés</button>`:''}<button type="button" data-ldel="${esc(l.id)}">Supprimer la liste</button></div></section>`}).join(''):`<div class="empty up" style="margin-top:16px">Aucune liste pour l'instant.</div>`}
-<section class="sec"><div class="hd"><h2>Nouvelle liste</h2></div><div class="chips">${['Courses','Sac de piscine','Valise des vacances','Fournitures scolaires'].map(n=>`<button type="button" data-lnew="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" data-lnew="">Autre…</button></div></section>`;
+<section class="sec"><div class="hd"><h2>Nouvelle liste</h2></div><div class="chips">${[...(parents().length>1&&!lists.some(l=>l.bag)?['Sac de passage']:[]),'Courses','Sac de piscine','Valise des vacances','Fournitures scolaires'].map(n=>`<button type="button" data-lnew="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" data-lnew="">Autre…</button></div></section>`;
 }
 
 /* ---------- rappels sur le téléphone ---------- */
@@ -361,7 +380,9 @@ function checkReminders(){
  if(!canNotif()||Notification.permission!=='granted'||!fam)return;
  const h=fam?.remind??20,sent=ls.get('h.notified',{}),t=now();let changed=false;
  events.forEach(e=>{if(!e.date)return;const d=parse(e.date);const rt=add(d,-1);rt.setHours(h,0,0,0);const end=new Date(d);end.setHours(23,59,0,0);const key=e.id+'@'+e.date;
+  const w=whoOf(e);if(ls.get('h.onlyMine',false)&&w&&w!=='both'&&w!==me?.name)return;
   if(t>=rt&&t<=end&&!sent[key]){sent[key]=1;changed=true;const who=e.child?' pour '+e.child:'';notify((e.date===TODAY()?"Aujourd'hui":'Demain')+who+' 🦉',e.title+(remBody(e)?' · '+remBody(e):''),key)}});
+ const ho=nextHandover();if(ho&&ho.n===1){const rt=new Date();rt.setHours(h,0,0,0);const key='ho@'+ho.date;if(t>=rt&&!sent[key]){sent[key]=1;changed=true;const bag=lists.find(l=>l.bag);const left=(bag?.items||[]).filter(x=>!x.d).map(x=>x.t);notify('Demain, les enfants vont chez '+ho.to+' 🦉',left.length?'Sac de passage : '+left.join(', '):'Pensez au sac : doudou, médicaments, devoirs.',key)}}
  if(changed)ls.set('h.notified',sent);
 }
 setInterval(checkReminders,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});
@@ -376,14 +397,20 @@ function vFamily(){
 ${P.length<2?`<p class="sm mut">Parents séparés, ou l'autre parent n'a pas encore Hulotte ? Ajoutez son prénom pour la garde et le partage des dépenses.</p><form class="row" id="parF"><input id="parN" placeholder="Prénom de l'autre parent" maxlength="20" autocomplete="off" aria-label="Prénom de l'autre parent"><button class="btn sm2" type="submit">Ajouter</button></form>`:(mode!=='db'?`<button class="lnk" type="button" id="parDel">Retirer ${esc(P[1])}</button>`:'')}<div class="row" style="justify-content:space-between"><span class="code">${esc(me.family)}</span><button class="btn sm2 ghost" type="button" id="copy">Copier le code</button></div>${mode!=='db'?'<p class="sm" style="color:var(--ork)">Le partage ne marche pas hors ligne : le code ne sert que sur ce téléphone.</p>':''}</div></section>
 <section class="sec"><div class="hd"><h2>Enfants</h2></div><div class="card fam">${(fam?.kids||[]).map((k,i)=>{const[bg,fg]=kidCol(k.name);return `<div class="row" style="justify-content:space-between"><div style="display:flex;flex-direction:column;gap:3px"><span class="tag" style="background:${bg};color:${fg};font-size:14px;padding:6px 12px;align-self:flex-start">${esc(k.name)}</span>${(()=>{const f=k.info||{};const t=[f.classe,f.taille&&('taille '+f.taille),f.pointure&&('pointure '+f.pointure),f.allergies&&('allergies : '+f.allergies)].filter(Boolean).join(' · ');return t?`<span class="kinfo">${esc(t)}</span>`:''})()}</div><div class="row" style="gap:12px"><button class="lnk" type="button" data-kinfo="${i}">Fiche</button><button class="lnk" type="button" data-kdel="${i}">Retirer</button></div></div>`}).join('')}
 <form class="row" id="kidF"><label for="kidN" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Prénom de l'enfant</label><input id="kidN" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="btn sm2" type="submit">Ajouter</button></form></div></section>
-<section class="sec"><div class="hd"><h2>Parents séparés · garde</h2></div><div class="card fam">
-${P.length<2?'<p class="sm mut">Ajoutez d\'abord l\'autre parent, juste au-dessus.</p>':`<label class="f">Rythme de garde<select id="cusR"><option value="" ${!c.on?'selected':''}>Pas de garde alternée</option><option value="we" ${c.on&&(c.rhythm||'we')==='we'?'selected':''}>Un week-end sur deux</option><option value="week" ${c.on&&c.rhythm==='week'?'selected':''}>Une semaine sur deux</option></select></label>
+<section class="sec" id="garde"><div class="hd"><h2>Parents séparés · garde</h2></div><div class="card fam">
+${P.length<2?'<p class="sm mut">Ajoutez d\'abord l\'autre parent, juste au-dessus.</p>':`<label class="f">Rythme de garde<select id="cusR"><option value="" ${!c.on?'selected':''}>Pas de garde alternée</option>${Object.entries(RYTHM).map(([k,v])=>`<option value="${k}" ${c.on&&(c.rhythm||'we')===k?'selected':''}>${v}</option>`).join('')}</select></label>
 ${c.on&&c.rhythm==='week'?`<label class="f">Les enfants changent de maison le<select id="cusSw">${[1,2,3,4,5,6,0].map(k=>`<option value="${k}" ${(c.sw??1)===k?'selected':''}>${['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][k]}</option>`).join('')}</select></label>`:''}
-${c.on?`<label class="f">${c.rhythm==='week'?'Cette semaine':'Ce week-end'}, les enfants sont chez<select id="cusFirst">${P.map((p,i)=>`<option value="${i}" ${custodyOf(cusRef())===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><p class="sm mut">${c.rhythm==='week'?'Chaque jour':'Les week-ends'} apparaissent dans l'agenda à la couleur du parent qui a les enfants.</p>`:''}`}</div></section>
+${c.on&&(c.rhythm||'we')==='we'?`<label class="f">En semaine, les enfants vivent chez<select id="cusHome"><option value="">Non précisé</option>${P.map((p,i)=>`<option value="${i}" ${c.home===i?'selected':''}>${esc(p)}</option>`).join('')}</select></label>`:''}
+${c.on?`<label class="f">${(c.rhythm||'we')==='we'?'Ce week-end':c.rhythm==='week'?'Cette semaine':"Aujourd'hui"}, les enfants sont chez<select id="cusFirst">${P.map((p,i)=>`<option value="${i}" ${custodyOf(cusRef())===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+${PAT[c.rhythm]?`<p class="sm mut">${c.rhythm==='223'?'2 jours chez l\'un, 2 jours chez l\'autre, puis 3 jours (le week-end), et on inverse la semaine suivante.':'Lundi-mardi chez l\'un, mercredi-jeudi chez l\'autre, puis 5 jours chacun en alternance.'}</p>`:''}
+<label class="f">Pendant les vacances scolaires<select id="holS"><option value="">Comme le reste de l'année</option><option value="half" ${fam?.holSplit==='half'?'selected':''}>Moitié-moitié (alterné)</option></select></label>
+${fam?.holSplit==='half'?(fam?.zone&&nextHol()?(()=>{const nh=nextHol(),yr=parse(nh[1]).getFullYear(),a=yr%2===0?(fam.holFirst??0):1-(fam.holFirst??0);return `<label class="f">${esc(nh[0])} : la 1re moitié chez<select id="holF">${P.map((p,i)=>`<option value="${i}" ${a===i?'selected':''}>${esc(p)}</option>`).join('')}</select></label><p class="sm mut">Les années suivantes, l'ordre s'inverse automatiquement.</p>`})():'<p class="sm" style="color:var(--ork)">Choisissez la zone de vacances dans les réglages, juste en dessous.</p>'):''}
+<p class="sm mut">L'agenda colore chaque jour à la couleur du parent qui a les enfants, et Hulotte prévient la veille d'un échange.</p>`:''}`}</div></section>
 <section class="sec"><div class="hd"><h2>Réglages</h2></div><div class="card fam">
 <label class="f">Zone de vacances scolaires<select id="zoneS"><option value="">Aucune</option>${['A','B','C'].map(z=>`<option value="${z}" ${fam?.zone===z?'selected':''}>Zone ${z}</option>`).join('')}</select></label><p class="sm mut" style="margin-top:-4px">Zone A : Lyon, Bordeaux, Grenoble… · Zone B : Lille, Nantes, Marseille… · Zone C : Paris, Créteil, Versailles, Toulouse, Montpellier.</p>
 <label class="f">Heure du rappel la veille<select id="remH">${[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].map(h=>`<option value="${h}" ${(fam?.remind??20)===h?'selected':''}>${h} h</option>`).join('')}</select></label>
 ${P.length>1?`<label class="f">Répartition des dépenses (${esc(P[0])} / ${esc(P[1])})<select id="splitS">${[50,60,40,70,30].map(v=>`<option value="${v}" ${(fam?.split??50)===v?'selected':''}>${v} / ${100-v}</option>`).join('')}</select></label>`:''}
+${P.length>1?`<label class="sw"><span class="sm">Ne me rappeler que ce dont je m'occupe</span><input type="checkbox" id="onlyMine" ${ls.get('h.onlyMine',false)?'checked':''}></label>`:''}
 ${notifBlock()}</div></section>
 <section class="sec"><div class="hd"><h2>Abonnement</h2></div><div class="card"><div class="plan" style="border-top:0"><span><b>Fondateur</b><br><span class="sm mut">300 places · prix bloqué à vie</span></span><span class="amt">4,19 € / mois</span></div><div class="plan"><span><b>Fondateur annuel</b><br><span class="sm mut">Soit 2,99 € par mois</span></span><span class="amt">35,88 € / an</span></div><p class="sm mut" style="margin-top:8px">Ensuite : 4,99 € par mois, ou 42,49 € par an. Un seul abonnement pour les deux parents.</p><a class="btn" href="https://buy.stripe.com/6oU9AUdgJ9Qqc9Ld597ss09" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">Prendre l'offre mensuelle</a><a class="btn ghost" href="https://buy.stripe.com/aFa8wQfoR6Eeb5Hd597ss0a" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">Prendre l'offre annuelle</a></div></section>
 <section class="sec"><div class="card" style="display:flex;gap:12px;align-items:center"><svg width="30" height="30" class="owl" aria-hidden="true"><use href="#owl"/></svg><div><b>Parrainage</b><p class="sm mut">Un mois offert pour vous et pour chaque famille invitée, dès la sortie.</p></div></div></section>
@@ -407,11 +434,16 @@ function onboardNew(){
 <form id="obF" style="display:flex;flex-direction:column;gap:14px"><label class="f">Votre prénom<input id="obMe" maxlength="20" required autocomplete="given-name" placeholder="Sarah"></label>
 <label class="f">Nom de la famille<input id="obFam" maxlength="30" placeholder="Famille Martin"></label>
 <label class="f">Prénoms des enfants, séparés par des virgules<input id="obKids" maxlength="80" placeholder="Léa, Tom"></label>
+<label class="sw"><span style="font-size:14px;font-weight:500">Nous sommes séparés</span><input type="checkbox" id="obSep"></label>
+<div id="obSepBox" hidden style="display:flex;flex-direction:column;gap:12px"><label class="f">Prénom de l'autre parent<input id="obOther" maxlength="20" placeholder="Julien"></label>
+<label class="f">Rythme de garde<select id="obR"><option value="">À régler plus tard</option>${Object.entries(RYTHM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+<p class="sm mut">Hulotte colore l'agenda selon le parent qui a les enfants, prévient la veille des échanges et partage les dépenses.</p></div>
 <p class="err" id="obE"></p><button class="btn" type="submit">Créer</button></form>`,'Créer ma famille');
  $('obF').onsubmit=async e=>{e.preventDefault();const n=$('obMe').value.trim();if(!n){$('obE').textContent='Indiquez votre prénom.';return}
   const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
   const kids=$('obKids').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,6).map((name,i)=>({name:name.slice(0,20),c:i}));
   me={name:n.slice(0,20),family:code};const f={name:$('obFam').value.trim().slice(0,30)||'Ma famille',parents:[me.name],kids,remind:20,split:50,custody:{on:false},created:TODAY()};
+  const oth=$('obSep').checked?$('obOther').value.trim().slice(0,20):'';if(oth&&oth.toLowerCase()!==me.name.toLowerCase()){f.parents=[me.name,oth];if($('obR').value){fam=f;f.custody=cusNew($('obR').value,1,0)}}
   try{if(mode==='db')await db.doc('families/'+code).set(f);else ls.set('h.fam.'+code,f)}catch(err){$('obE').textContent="La création a échoué. Réessayez.";me=null;return}
   ls.set('h.me',me);fam=f;closeSheet();listen();render();setTimeout(()=>tutorial(0),400)};
 }
@@ -428,7 +460,7 @@ function onboardJoin(){
    await db.doc('families/'+c).update({parents:P});me={name:n.slice(0,20),family:c};ls.set('h.me',me);closeSheet();listen();toast('Bienvenue dans '+(f.name||'la famille'))}
   catch(err){$('jE').textContent='Impossible de rejoindre pour le moment. Réessayez.'}};
 }
-const SLIDES=[['owl-surprised','Prenez une photo',"Un mot du cahier, une affiche, une capture d'écran ou un ticket de caisse."],['owl-happy','Tout se range','La date, l\'enfant, les choses à préparer : Hulotte remplit l\'agenda et les dépenses.'],['owl-proud','Toute la famille est prévenue',"L'autre parent voit tout en direct, et chacun reçoit le rappel la veille."]];
+const SLIDES=[['owl-surprised','Photo, capture ou message',"Un mot du cahier, une capture de Pronote, un message WhatsApp ou un ticket de caisse."],['owl-happy','Tout se range','La date, l\'enfant, les choses à préparer : Hulotte remplit l\'agenda et les dépenses.'],['owl-proud','Même séparés, tout est clair',"Qui a les enfants, qui s'en occupe, le sac de passage, les dépenses : chacun reçoit son rappel la veille."]];
 function tutorial(i=0){const s=SLIDES[i],last=i===SLIDES.length-1;
  sheet(`<div class="slides"><svg class="owl" width="110" height="110" aria-hidden="true" style="animation:pop .5s cubic-bezier(.3,1.5,.5,1) both"><use href="#${s[0]}"/></svg><h2>${esc(s[1])}</h2><p>${esc(s[2])}</p><div class="sdots">${SLIDES.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div></div>
 ${last?`<button class="btn" type="button" id="tSeed">Remplir avec des exemples</button><button class="btn ghost" type="button" id="tEnd">Commencer avec une famille vide</button>`:`<button class="btn" type="button" id="tNext">Suivant</button><button class="lnk" type="button" id="tEnd" style="align-self:center">Passer</button>`}`,'Présentation');
@@ -450,7 +482,7 @@ function kidForm(i){const k=fam.kids[i];const f=k.info||{};
 <label class="f">Notes<input id="kN" maxlength="120" value="${esc(f.notes||'')}" placeholder="Doudou : lapin gris"></label>
 <button class="btn" type="submit">Enregistrer</button></form>`,'Fiche enfant');
  $('kF').onsubmit=async e=>{e.preventDefault();const v=id=>$(id).value.trim();const kids=[...fam.kids];kids[i]={...k,info:{naissance:v('kB'),classe:v('kC'),taille:v('kT'),pointure:v('kP'),allergies:v('kA'),medecin:v('kM'),tel:v('kTel'),notes:v('kN')}};closeSheet();await safe(store.setFam({...fam,kids}));toast('Fiche enregistrée.')}}
-function newList(name){if(name){return safe(store.putList({id:uid(),name,created:new Date().toISOString(),items:[]}))}
+function newList(name){if(name){return safe(store.putList({id:uid(),name,created:new Date().toISOString(),bag:name==='Sac de passage'||undefined,items:(TEMPL[name]||[]).map(t=>({t,d:false}))}))}
  sheet(`<h2 style="font-size:20px">Nouvelle liste</h2><form id="nlF" style="display:flex;flex-direction:column;gap:12px"><label class="f">Nom de la liste<input id="nlN" maxlength="30" required placeholder="Anniversaire de Léa"></label><button class="btn" type="submit">Créer</button></form>`,'Nouvelle liste');
  $('nlF').onsubmit=e=>{e.preventDefault();const n=$('nlN').value.trim();if(!n)return;closeSheet();newList(n.slice(0,30))}}
 function kidOptions(sel){return `<option value="">Toute la famille</option>`+(fam.kids||[]).map(k=>`<option ${k.name===sel?'selected':''}>${esc(k.name)}</option>`).join('')}
@@ -462,10 +494,11 @@ function evForm(ev,pre){
 <label class="f">Lieu<input id="eP" maxlength="60" value="${esc(e.place)}" placeholder="Devant l'école"></label>
 <label class="f">Enfant<select id="eC">${kidOptions(e.child)}</select></label>
 <label class="f">À préparer, séparé par des virgules<input id="eL" maxlength="200" value="${esc((e.prepare||[]).join(', '))}" placeholder="Pique-nique, 5 €"></label>
+${parents().length>1?`<label class="f">Qui s'en occupe ?<select id="eW"><option value="">Le parent qui a les enfants ce jour-là</option>${parents().map(p=>`<option ${e.who===p?'selected':''}>${esc(p)}</option>`).join('')}<option value="both" ${e.who==='both'?'selected':''}>Les deux</option></select></label>`:''}
 <p class="err" id="eE"></p><button class="btn" type="submit">Enregistrer</button></form>`,'Événement');
  $('eF').onsubmit=async x=>{x.preventDefault();const t=$('eT').value.trim(),d=$('eD').value;if(!t||!d){$('eE').textContent='Indiquez au moins un titre et une date.';return}
   const prep=$('eL').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,8);
-  const n={...e,title:t.slice(0,80),date:d,time:$('eH').value,place:$('eP').value.trim().slice(0,60),child:$('eC').value,prepare:prep,done:(e.done||[]).filter(j=>j<prep.length),by:me.name};
+  const n={...e,who:$('eW')?$('eW').value:(e.who||''),title:t.slice(0,80),date:d,time:$('eH').value,place:$('eP').value.trim().slice(0,60),child:$('eC').value,prepare:prep,done:(e.done||[]).filter(j=>j<prep.length),by:me.name};
   closeSheet();await safe(store.putEv(n));toast(ev?'Modifié.':'Ajouté à l\'agenda.')};
 }
 function exForm(ex,pre){
@@ -518,11 +551,8 @@ async function readTicket(url,file){
  exForm({id:uid(),label:String(r.label||'Dépense').slice(0,60),amount:Math.round(a*100)/100,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:TODAY(),paidBy:me.name,child:'',settled:false});
  toast('Vérifiez le montant, puis enregistrez.');
 }
-let photoKind='note';
-$('pic').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f);
- if(!sample){sheet(shot(url)+`<p class="err">La lecture des photos par l'IA arrive avec la version complète. Vous pouvez ${photoKind==='ticket'?'ajouter la dépense':'ajouter l\'événement'} à la main.</p><button class="btn" type="button" id="man">Ajouter à la main</button>`);$('man').onclick=()=>photoKind==='ticket'?exForm():evForm();return}
- if(photoKind==='ticket')readTicket(url,f);else readNote(url,async()=>{const b=await shrink(f);return await sample.json(P_NOTE("Voici la photo ou la capture d'un mot reçu par des parents."),{images:[b]})});
-});
+let photoKind='';
+$('pic').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;readPhoto(f,photoKind)});
 
 /* ---------- ajout à la voix ou au clavier ---------- */
 const noAcc=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -575,8 +605,150 @@ ${SR?'':'<p class="sm mut">Astuce : touchez le micro du clavier pour dicter.</p>
   if(r.amount!=null&&/depens|achat|achete|paye|ticket|facture|euro|€/i.test(noAcc(v))&&!r.time){exForm(null,{id:uid(),label:r.title,amount:String(r.amount).replace('.',','),date:r.date||TODAY(),paidBy:me.name,child:r.child,settled:false});toast('Vérifiez, puis enregistrez.');return}
   evForm(null,{id:uid(),title:r.title,date:r.date||TMR(),time:r.time,place:'',child:r.child,prepare:r.prepare,done:[]});toast(r.date?'Vérifiez, puis enregistrez.':'Pas de date entendue : demain par défaut.')};
 }
-function askPhoto(){sheet(`<h2 style="font-size:20px">Que voulez-vous ajouter ?</h2><div class="choice"><button type="button" id="pN"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>Un mot, une affiche<small>Va dans l'agenda</small></button><button type="button" id="pT"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Un ticket, une facture<small>Va dans les dépenses</small></button></div><button class="btn ghost" type="button" id="say" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Le dire ou l'écrire</button>`,'Ajouter');
- $('pN').onclick=()=>{photoKind='note';closeSheet();$('pic').click()};$('pT').onclick=()=>{photoKind='ticket';closeSheet();$('pic').click()}}
+/* ---------- lecture des photos, captures et textes (sur le téléphone) ---------- */
+let tessP=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve();if(!tessP)tessP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>res();s.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.appendChild(s)});return tessP}
+async function prepImg(file){
+ const img=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ for(let i=0;i<p.length;i+=4){let v=.299*p[i]+.587*p[i+1]+.114*p[i+2];v=(v-128)*1.35+138;v=v<0?0:v>255?255:v;p[i]=p[i+1]=p[i+2]=v}
+ x.putImageData(d,0,0);return await new Promise(r=>c.toBlob(r,'image/png'))}
+async function ocr(file,onProg){
+ await loadTess();const blob=await prepImg(file);
+ const w=await Tesseract.createWorker('fra',1,{logger:m=>{if(m.status==='recognizing text'&&onProg)onProg(m.progress)}});
+ try{const{data}=await w.recognize(blob);return data.text||''}finally{try{await w.terminate()}catch(e){}}
+}
+const WDN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MON=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const MONRE='(janv(?:ier)?|fevr?(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|aout|sept(?:embre)?|oct(?:obre)?|nov(?:embre)?|dec(?:embre)?)\\.?';
+const monIdx=s=>{s=s.replace('.','');return MON.findIndex(m=>m.startsWith(s.slice(0,3)))};
+function findDate(s,ref){
+ /* s : texte en minuscules sans accents. Renvoie {date,at,len} pour la première date trouvée. */
+ const today=parse(ref||TODAY());const yfix=(dd,mm,yy)=>{if(yy!=null){yy=+yy;if(yy<100)yy+=2000}let d=new Date(yy??today.getFullYear(),mm,dd);if(yy==null&&d<add(today,-45))d=new Date(today.getFullYear()+1,mm,dd);return d};
+ const C=[];let m;const re=(r)=>new RegExp(r,'g');
+ for(const x of s.matchAll(re(`(?:(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) )?(\\d{1,2}|1er|premier) ${MONRE}(?: (\\d{4}))?`))){const dd=/^\d/.test(x[2])?parseInt(x[2]):1;const mi=monIdx(x[3]);if(mi>=0&&dd>=1&&dd<=31)C.push({date:yfix(dd,mi,x[4]),at:x.index,len:x[0].length,p:3})}
+ for(const x of s.matchAll(/\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?\b/g)){const dd=+x[1],mm=+x[2];if(dd>=1&&dd<=31&&mm>=1&&mm<=12&&!/[h:]$/.test(s.slice(x.index+x[0].length,x.index+x[0].length+1)))C.push({date:yfix(dd,mm-1,x[3]),at:x.index,len:x[0].length,p:3})}
+ for(const x of s.matchAll(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (\d{1,2}|1er)\b(?! ?h)/g)){if(C.some(c=>c.at===x.index))continue;const dd=parseInt(x[2])||1;const wd=WDN.indexOf(x[1]);let d=new Date(today.getFullYear(),today.getMonth(),dd);for(let i=0;i<3&&(d<today||d.getDay()!==wd);i++)d=new Date(today.getFullYear(),today.getMonth()+i+1,dd);C.push({date:d,at:x.index,len:x[0].length,p:2})}
+ for(const x of s.matchAll(/\bapres[- ]demain\b/g))C.push({date:add(today,2),at:x.index,len:x[0].length,p:2});
+ for(const x of s.matchAll(/\b(aujourd'?hui|ce soir|ce matin|cet apres[- ]midi)\b/g))C.push({date:today,at:x.index,len:x[0].length,p:1});
+ for(const x of s.matchAll(/\bdemain\b/g))if(!/apres[- ]$/.test(s.slice(Math.max(0,x.index-6),x.index)))C.push({date:add(today,1),at:x.index,len:x[0].length,p:1});
+ for(const x of s.matchAll(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)( prochain| en huit)?\b/g)){if(C.some(c=>x.index>=c.at&&x.index<c.at+c.len))continue;const k=WDN.indexOf(x[1]);let g=(k-today.getDay()+7)%7;if(g===0)g=7;if(x[2]===' en huit')g+=7;C.push({date:add(today,g),at:x.index,len:x[0].length,p:1})}
+ for(const x of s.matchAll(/\b(la )?semaine prochaine\b/g))C.push({date:add(today,7),at:x.index,len:x[0].length,p:0});
+ if(!C.length)return null;C.sort((a,b)=>a.at-b.at);return C[0];
+}
+const p2=x=>String(x).padStart(2,'0');
+function findTime(s){let m;
+ if(m=s.match(/\bmidi(?: (\d{2})| et demie?)?\b/))return '12:'+(m[1]||(/demi/.test(m[0])?'30':'00'));
+ if(m=s.match(/\b(\d{1,2}) ?(?:h|heures?) ?(\d{2})?\b(?: et (demie?|quart))?(?: (du matin|de l'apres[- ]midi|du soir))?/)){let H=+m[1],M=m[2]?+m[2]:m[3]?(m[3].startsWith('d')?30:15):0;if(m[4]&&!/matin/.test(m[4])&&H<12)H+=12;if(H<24&&M<60)return p2(H)+':'+p2(M)}
+ if(m=s.match(/\b(\d{1,2}):(\d{2})\b/)){const H=+m[1],M=+m[2];if(H<24&&M<60)return p2(H)+':'+p2(M)}
+ return ''}
+const STOP="(?=[.,;:!\\n]|$| (?:le|ce|cette|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|depart|retour|rendez-vous|prevoir|avec|pour|a \\d|\\d))";
+const TITLES=[
+ [new RegExp("\\b(?:ira|iront|irons|partira|partiront|visitera|visiteront|se rendra|se rendront) (au |a la |a l'|aux |en )([a-z' -]{3,40}?)"+STOP),m=>'Sortie '+m[1]+m[2].trim()],
+ [/\bsortie (?:scolaire )?(?:au |a la |a l'|aux |en |a )([a-z' -]{3,40}?)(?=[.,;:!\n]| le | ce | le | depart| rendez| retour| prevoir|$)/,m=>'Sortie '+(m[0].match(/^sortie (?:scolaire )?(au |a la |a l'|aux |en |a )/)[1])+m[1].trim()],
+ [/\b(?:visite|spectacle|concert|exposition) (?:du |de la |de l'|des |au |a la )?([a-z' -]{3,30}?)(?=[.,;:!\n]|$| le | ce )/,m=>cap(m[0].split(/[.,;:!\n]/)[0].trim())],
+ [/\bphotos? de classe\b/,()=>'Photo de classe'],[/\bkermesse\b/,()=>'Kermesse'],[/\bcarnaval\b/,()=>'Carnaval'],[/\bspectacle de (noel|fin d'annee)\b/,m=>'Spectacle de '+(m[1]==='noel'?'Noël':"fin d'année")],
+ [/\bmarche de noel\b/,()=>'Marché de Noël'],[/\bfete de l'ecole\b/,()=>"Fête de l'école"],[/\bconseil d'ecole\b/,()=>"Conseil d'école"],
+ [/\breunion (?:parents[- ]profs?|de rentree|d'information|des parents)?/,m=>cap(m[0].trim())],[/\bjournee pedagogique\b/,()=>'Journée pédagogique (pas d\'école)'],
+ [/\bgreve\b/,()=>'Grève : pas d\'école ou cantine fermée'],[/\bpas (?:d'ecole|de classe)\b/,()=>'Pas d\'école'],[/\bpiscine\b/,()=>'Piscine'],[/\bvaccin\w*\b/,()=>'Vaccin'],
+ [/\b(dentiste|orthodontiste|pediatre|medecin|orthophoniste|ophtalmo\w*|psychomotricien\w*)\b/,m=>'Rendez-vous '+({pediatre:'pédiatre',medecin:'médecin'}[m[1]]||m[1])],
+ [/\banniversaire (?:de |d')([a-z]+)/,m=>"Anniversaire de "+cap(m[1])],[/\bentrainement\b|\bmatch\b|\btournoi\b|\bcompetition\b/,m=>cap(m[0])],
+ [/\bcantine\b/,()=>'Cantine'],[/\bbibliotheque\b/,()=>'Bibliothèque'],[/\bclasse (?:de neige|verte|decouverte|de mer)\b/,m=>cap(m[0])]
+];
+function guessTitle(n,orig){for(const[re,f]of TITLES){const m=n.match(re);if(m){const t=f(m);return cap(fixAcc(t))}}
+ const w=orig.replace(/\b(le|ce|du|au)\b.*$/i,'').split(/\s+/).filter(Boolean).slice(0,6).join(' ');return cap((w||orig).replace(/[.,;:!]+$/,'').slice(0,60))}
+const ACC={'musee':'musée','theatre':'théâtre','foret':'forêt','ecole':'école','fete':'fête','noel':'Noël','cinema':'cinéma','beaux-arts':'Beaux-Arts','bibliotheque':'bibliothèque','eglise':'église','planetarium':'planétarium','cite':'cité','mediatheque':'médiathèque','zoo':'zoo','piscine':'piscine','ferme':'ferme','chateau':'château','reunion':'réunion','pedagogique':'pédagogique','rentree':'rentrée','annee':'année','decouverte':'découverte','competition':'compétition','entrainement':'entraînement'};
+const fixAcc=t=>t.split(' ').map(w=>ACC[w.toLowerCase()]??w).join(' ');
+function findPlace(n,orig){
+ let m=n.match(/\b(?:rendez-vous|rdv|depart|accueil|rassemblement)(?: (?:a )?\d{1,2} ?h ?\d{0,2})? ((?:devant|a la|au|a l'|dans la|dans le|sur le)\s*[a-z' -]{3,35}?)(?=[.,;:!\n]|$| a \d| retour| vers)/);
+ if(!m)m=n.match(/\b((?:en |a la |dans la |au )?(?:salle [a-z0-9' -]{1,25}?|gymnase|preau|stade|bibliotheque|mediatheque))(?=[.,;:!\n]|$| a \d| le | pour)/);
+ if(!m)return '';const st=m.index+m[0].lastIndexOf(m[1]);return cap(orig.slice(st,st+m[1].length).trim().replace(/^en /i,''))}
+function findPrep(orig){
+ const n=noAcc(orig.toLowerCase());const out=[];
+ const re=/\b(prevoir|apporter|n'oubliez pas|pensez a (?:prendre|apporter|donner)?|munir (?:votre|l')enfant d[e']|merci de (?:fournir|donner|apporter|prevoir)|il faut|chaque enfant (?:devra|doit) (?:avoir|apporter))\s*:?\s*/g;let m;
+ while((m=re.exec(n))){const start=m.index+m[0].length;let end=n.slice(start).search(/[.!\n]|(?:\s(?:merci|depart|retour|rendez-vous|la sortie|l'autorisation)\b)/);if(end<0)end=n.length-start;
+  orig.slice(start,start+end).split(/,|;| et |\+/).map(x=>x.trim().replace(/^(un |une |des |du |de la |de l'|le |la |les |d'|son |sa |ses )/i,'').replace(new RegExp(' (pour|de) ('+(fam?.kids||[]).map(k=>k.name).join('|')+')$','i'),'').trim()).filter(x=>x.length>1&&x.length<60).forEach(x=>out.push(cap(x)))}
+ return [...new Set(out)].slice(0,8)}
+const DEADLINE=/\b(rendre|retourner|rapporter|signer|payer|regler|remettre|donner)\b[^.\n]{0,60}?\b(avant|au plus tard|d'ici|jusqu'au|pour)\b/;
+function kidIn(n){for(const k of (fam?.kids||[])){const kn=noAcc(k.name.toLowerCase());if(new RegExp('\\b'+kn.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(n))return k.name}return ''}
+function extractNote(raw,ref){
+ const txt=String(raw||'').replace(/\r/g,'').replace(/[’`]/g,"'").replace(/[ \t]+/g,' ').replace(/(\w)-\n(\w)/g,'$1$2');
+ const parts=[];txt.split(/\n{2,}|\n(?=[A-Z0-9•\-*])/).forEach(b=>b.replace(/\n/g,' ').replace(/([.!?])\s+/g,'$1\u0001').split('\u0001').forEach(x=>{x=x.trim();if(x)parts.push(x)}));
+ const N=parts.map(p=>noAcc(p.toLowerCase()));const all=N.join(' '),child=kidIn(all);
+ const evs=[];let cur=null;
+ parts.forEach((p,i)=>{const n=N[i];const f=findDate(n,ref);
+  if(f){const dl=DEADLINE.test(n);let title;
+   if(dl){const m=n.match(/\b(rendre|retourner|rapporter|signer|payer|regler|remettre|donner)\b\s*([^.\n]{0,50}?)\s*\b(avant|au plus tard|d'ici|jusqu'au|pour)\b/);const verb={regler:'Régler',retourner:'Retourner',rapporter:'Rapporter',signer:'Signer',payer:'Payer',rendre:'Rendre',remettre:'Remettre',donner:'Donner'}[m[1]];const o=m.index+m[0].indexOf(m[1])+m[1].length;const obj=p.slice(o,o+(m[0].length-m[0].indexOf(m[1])-m[1].length)).replace(/\s*(avant|au plus tard|d'ici|jusqu'au|pour)\s*$/i,'').trim();title=(verb+' '+obj).replace(/\s+/g,' ').trim()}
+   else title=guessTitle(n,p.replace(/^(chers parents,?|bonjour,?|madame, monsieur,?)\s*/i,''));
+   const e={title:title.slice(0,80),date:ymd(f.date),time:dl?'':findTime(n),place:dl?'':findPlace(n,p),child,prepare:dl?[]:findPrep(p),dl};
+   if(cur&&!dl&&cur.date===e.date&&!cur.dl){if(!cur.time)cur.time=e.time;if(!cur.place)cur.place=e.place;cur.prepare=[...new Set([...cur.prepare,...e.prepare])].slice(0,8);return}
+   evs.push(e);if(!dl)cur=e}
+  else if(cur){if(!cur.time)cur.time=findTime(n);if(!cur.place)cur.place=findPlace(n,p);cur.prepare=[...new Set([...cur.prepare,...findPrep(p)])].slice(0,8)}
+ });
+ if(evs.length&&!evs.some(e=>!e.dl)){}
+ const mains=evs.filter(e=>!e.dl);if(mains.length===1&&!mains[0].prepare.length)mains[0].prepare=findPrep(txt);
+ 
+ return evs.slice(0,8).map(e=>({id:uid(),title:e.title,date:e.date,time:e.time,place:e.place,child:e.child,prepare:e.prepare,done:[],by:me?.name||''}));
+}
+function looksTicket(raw){const n=noAcc(String(raw).toLowerCase());let s=0;
+ if(/\b(total|t\.?t\.?c|a payer|net a payer|montant|carte bancaire|\bcb\b|tva|ticket|facture|especes|rendu|sous-total|qte|prix unit)/.test(n))s+=2;
+ s+=Math.min(3,(n.match(/\d+[.,]\d{2}\s?(€|eur)?/g)||[]).length/3);
+ if(/\b(chers parents|sortie|reunion|autorisation|prevoir|la classe|maitresse|enseignant)/.test(n))s-=2;return s>=2.5}
+function extractTicket(raw){
+ const lines=String(raw).replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);const nums=l=>[...noAcc(l.toLowerCase()).matchAll(/(\d{1,5})[.,](\d{2})(?!\d)/g)].map(m=>parseFloat(m[1]+'.'+m[2]));
+ let amount=0;for(const l of lines){const n=noAcc(l.toLowerCase());if(/\b(total|ttc|a payer|net a payer|montant|cb|carte)\b/.test(n)&&!/sous-total|tva|ht\b|rendu|economie/.test(n)){const v=nums(l);if(v.length)amount=Math.max(amount,...v)}}
+ if(!amount){const all=lines.flatMap(nums);if(all.length)amount=Math.max(...all.filter(v=>v<5000))}
+ let date='';for(const l of lines){const m=l.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);if(m){let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(!isNaN(d)&&d<=add(now(),1)){date=ymd(d);break}}}
+ const merchant=(lines.find(l=>/[a-zA-Z]{3,}/.test(l)&&!/ticket|bienvenue|facture|siret|tel|www|http|@/i.test(l))||'').replace(/[^\p{L}\p{N}' &-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,30);
+ const n=noAcc(lines.join(' ').toLowerCase());
+ const CAT=[[/pharmacie|parapharm/,'Pharmacie'],[/decathlon|intersport|go sport|sport 2000/,'Sport'],[/librairie|papeterie|cultura|fnac|bureau vallee|cahier|stylo|classeur/,'Fournitures scolaires'],[/cantine|restauration scolaire|periscolaire/,'Cantine / périscolaire'],[/kiabi|h&m|zara|vertbaudet|okaidi|jacadi|tape a l'oeil|chaussure|vetement/,'Vêtements'],[/medecin|pediatre|dentiste|orthodont|ophtalm|consultation|honoraires/,'Santé'],[/jouet|king jouet|la grande recre|joueclub/,'Jouets / cadeau'],[/coiffure|coiffeur/,'Coiffeur']];
+ const cat=(CAT.find(([re])=>re.test(n))||[])[1];
+ const label=cat?(merchant&&!new RegExp(cat,'i').test(merchant)?`${cat} · ${cap(merchant.toLowerCase())}`:cat):(merchant?cap(merchant.toLowerCase()):'Dépense');
+ return {label:label.slice(0,60),amount:Math.round(amount*100)/100,date:date||TODAY(),child:kidIn(n)};
+}
+const readingUI=(url,label,pct)=>shot(url,true)+think(label,'owl-surprised')+(pct!=null?`<div class="prog" aria-hidden="true"><div style="width:${Math.round(pct*100)}%"></div></div>`:'');
+async function readAny(text,url,hint){
+ sheetBusy=false;const ticket=hint==='ticket'||(hint!=='note'&&looksTicket(text));
+ const raw=`<details style="font-size:13px"><summary class="mut" style="cursor:pointer">Texte lu par Hulotte</summary><p style="white-space:pre-wrap;margin-top:8px;color:var(--mut)">${esc(text.trim().slice(0,1500))}</p></details>`;
+ if(ticket){const r=extractTicket(text);if(r.amount>0){exForm(null,{id:uid(),label:r.label,amount:String(r.amount).replace('.',','),date:r.date,paidBy:me.name,child:r.child,settled:false});toast('Ticket lu. Vérifiez le montant, puis enregistrez.','owl-happy');return}
+  sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de montant sur ce ticket.</p>${raw}<button class="btn" type="button" id="man">Ajouter la dépense à la main</button>`,'Résultat');$('man').onclick=()=>exForm();return}
+ const found=extractNote(text);
+ if(!found.length){const first=text.split('\n').map(s=>s.trim()).find(s=>s.length>3)||'';
+  sheet((url?shot(url):'')+`<p>Je n'ai pas trouvé de date dans ce texte.</p>${raw}<div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="man">Compléter à la main</button></div>`,'Résultat');
+  $('no').onclick=closeSheet;$('man').onclick=()=>evForm(null,{id:uid(),title:cap(first.slice(0,80)),date:TMR(),time:'',place:'',child:kidIn(noAcc(text.toLowerCase())),prepare:findPrep(text),done:[]});return}
+ if(found.length===1){evForm(null,found[0]);toast('Mot lu. Vérifiez, puis enregistrez.','owl-happy');return}
+ sheet((url?shot(url):'')+think(`J'ai trouvé ${found.length} choses à noter`,'owl-happy')+`<div class="list">${found.map((e,i)=>`<label class="row" style="align-items:flex-start;gap:10px"><input type="checkbox" class="pick" data-i="${i}" checked style="width:22px;min-height:22px;margin-top:18px;accent-color:var(--or)"><div style="flex:1">${evCard(e,false,.1+i*.1)}</div></label>`).join('')}</div>${raw}<div class="row"><button class="btn ghost" type="button" id="no">Annuler</button><button class="btn" type="button" id="yes">Ajouter à l'agenda</button></div>`,'Résultat');
+ $('no').onclick=closeSheet;$('yes').onclick=async()=>{const pick=[...document.querySelectorAll('.pick')].filter(x=>x.checked).map(x=>found[+x.dataset.i]);closeSheet();for(const e of pick)await safe(store.putEv(e));selDay=null;toast(pick.length?"C'est noté. Je préviens la famille la veille.":'Rien ajouté.','owl-proud')};
+}
+async function readPhoto(file,hint){
+ const url=URL.createObjectURL(file);
+ if(sample){if(hint==='ticket')return readTicket(url,file);return readNote(url,async()=>{const b=await shrink(file);return await sample.json(P_NOTE("Voici la photo ou la capture d'un mot reçu par des parents."),{images:[b]})})}
+ sheetBusy=true;sheet(readingUI(url,'Hulotte lit la photo…',0),'Lecture');
+ let text='';try{text=await ocr(file,p=>{const b=document.querySelector('.sheet .prog div');if(b)b.style.width=Math.round(p*100)+'%'})}
+ catch(e){sheetBusy=false;sheet(shot(url)+`<p class="err">${navigator.onLine?"La lecture n'a pas pu démarrer.":"Il faut une connexion internet la première fois pour lire une photo."} Vous pouvez ajouter à la main.</p><div class="row"><button class="btn ghost" type="button" id="m1">Événement</button><button class="btn ghost" type="button" id="m2">Dépense</button></div>`,'Lecture');$('m1').onclick=()=>evForm();$('m2').onclick=()=>exForm();return}
+ sheetBusy=false;
+ if(text.replace(/\s/g,'').length<8){sheet(shot(url)+`<p>Je n'arrive pas à lire de texte sur cette photo. Prenez-la de plus près, bien à plat et à la lumière, ou collez le texte.</p><div class="row"><button class="btn ghost" type="button" id="no">Fermer</button><button class="btn" type="button" id="again">Reprendre une photo</button></div>`,'Lecture');$('no').onclick=closeSheet;$('again').onclick=()=>{closeSheet();$('pic').click()};return}
+ readAny(text,url,hint);
+}
+function pasteForm(){
+ sheet(`<h2 style="font-size:20px">Coller un message</h2><p class="sm mut">Copiez le message de l'école, d'un groupe WhatsApp, de Pronote ou d'un e-mail, puis collez-le ici. Hulotte trouve les dates et ce qu'il faut préparer.</p>
+<form id="pF" style="display:flex;flex-direction:column;gap:12px"><textarea id="pX" rows="7" maxlength="4000" style="font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;resize:vertical" placeholder="Chers parents, la piscine reprend jeudi 8 janvier à 10 h. Prévoir maillot, bonnet et serviette."></textarea>
+<button class="btn ghost" type="button" id="pPaste">Coller depuis le presse-papiers</button><p class="err" id="pE"></p><button class="btn" type="submit">Lire le message</button></form>`,'Coller un message');
+ $('pPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t)$('pX').value=t;else $('pE').textContent='Le presse-papiers est vide.'}catch(e){$('pE').textContent='Appuyez longuement dans la case, puis « Coller ».'}};
+ $('pF').onsubmit=e=>{e.preventDefault();const t=$('pX').value.trim();if(t.length<6){$('pE').textContent='Collez le message à lire.';return}readAny(t,null,null)};
+}
+function askPhoto(){
+ const I=(d)=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+ sheet(`<h2 style="font-size:20px">Ajouter</h2><p class="sm mut" style="margin-top:-6px">Hulotte trie tout seul : agenda ou dépenses.</p>
+<div class="choice"><button type="button" id="pCam">${I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}Prendre une photo<small>Mot, affiche, ticket</small></button>
+<button type="button" id="pLib">${I('<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5L5 20"/>')}Photo ou capture<small>Depuis la galerie</small></button>
+<button type="button" id="pPas">${I('<rect x="7" y="4" width="10" height="4" rx="1"/><path d="M8 6H6v14h12V6h-2M9 12h6M9 16h4"/>')}Coller un message<small>WhatsApp, Pronote, e-mail</small></button>
+<button type="button" id="say">${I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}Le dire<small>« Lundi midi, dentiste »</small></button></div>
+<div class="row" style="justify-content:center;gap:18px"><button class="lnk" type="button" data-new="ev">Événement à la main</button><button class="lnk" type="button" data-new="ex">Dépense à la main</button></div>`,'Ajouter');
+ $('pCam').onclick=()=>{photoKind='';closeSheet();$('pic').setAttribute('capture','environment');$('pic').click()};
+ $('pLib').onclick=()=>{photoKind='';closeSheet();$('pic').removeAttribute('capture');$('pic').click()};
+ $('pPas').onclick=pasteForm;
+}
 
 /* ---------- événements ---------- */
 $('fab').onclick=askPhoto;
@@ -585,8 +757,8 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
  if(t.id==='obNew')return onboardNew();
  if(t.id==='obJoin')return onboardJoin();
- if(d.photo){photoKind=d.photo;return $('pic').click()}
- if(t.id==='demo')return readNote(null,async()=>{if(!sample){await new Promise(r=>setTimeout(r,1600));return demoCanned()}return await sample.json(P_NOTE("Voici le texte d'un mot reçu par des parents :\n"+DEMO))});
+ if(d.photo){photoKind=d.photo;$('pic').setAttribute('capture','environment');return $('pic').click()}
+ if(t.id==='demo'){if(sample)return readNote(null,async()=>await sample.json(P_NOTE("Voici le texte d'un mot reçu par des parents :\n"+DEMO)));sheetBusy=true;sheet(shot(null,true)+think('Hulotte lit le mot…','owl-surprised'),'Lecture');setTimeout(()=>{sheetBusy=false;readAny(DEMO.replace('Léa',(fam.kids||[])[0]?.name||'Léa'),null,'note')},1400);return}
  if(d.new==='ev'){if(d.date)selDay=d.date;return evForm()}
  if(d.new==='ex')return exForm();
  if(d.day){selDay=selDay===d.day?null:d.day;render.keep=true;return render()}
@@ -603,6 +775,9 @@ document.addEventListener('click',async e=>{
  if(t.id==='tuto')return tutorial(0);
  if(t.id==='parDel')return safe(store.setFam({...fam,parents:[parents()[0]],custody:{on:false}}));
  if(t.id==='say')return sayForm();
+ if(t.id==='pasteL')return pasteForm();
+ if(t.id==='bag'){if(!lists.some(l=>l.bag))await newList('Sac de passage');tab='lists';selDay=null;render();scrollTo(0,0);return}
+ if(t.id==='jrAll'){const L2=[...(fam.journal||[])].reverse();sheet(`<h2 style="font-size:20px">Transmissions</h2><div style="display:flex;flex-direction:column;gap:10px">${L2.map(n=>`<div style="display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line);padding-bottom:8px"><span>${esc(n.t)}</span><span class="sm mut">${esc(n.by)} · ${esc(ago(n.at))}${n.child?' · '+esc(n.child):''}</span></div>`).join('')}</div>`,'Transmissions');return}
  if(t.id==='seed')return seed();
  if(t.id==='notifOn')return notifOn();
  if(t.id==='notifTest')return notifTest();
@@ -620,14 +795,20 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.checked&&ev.date===TMR()&&left()===0)setTimeout(celebrate,250);render.keep=true;return safe(store.putEv({...ev,done}))}
  if(t.dataset.li){const l=lists.find(x=>x.id===t.dataset.li);if(!l)return;const it=(l.items||[]).map((x,j)=>j===+t.dataset.j?{...x,d:t.checked}:x);render.keep=true;return safe(store.putList({...l,items:it}))}
  if(t.id==='zoneS')return safe(store.setFam({...fam,zone:t.value}));
- if(t.id==='cusR'){if(!t.value)return safe(store.setFam({...fam,custody:{on:false}}));return safe(store.setFam({...fam,custody:cusNew(t.value,fam.custody?.sw??1,0)}))}
+ if(t.id==='cusR'){if(!t.value)return safe(store.setFam({...fam,custody:{...(fam.custody||{}),on:false}}));const nc=cusNew(t.value,fam.custody?.sw??1,0);return safe(store.setFam({...fam,custody:nc}))}
+ if(t.id==='cusHome')return safe(store.setFam({...fam,custody:{...fam.custody,home:t.value===''?null:+t.value}}));
+ if(t.id==='holS')return safe(store.setFam({...fam,holSplit:t.value}));
+ if(t.id==='holF'){const nh=nextHol();const yr=parse(nh[1]).getFullYear();const ch=+t.value;return safe(store.setFam({...fam,holFirst:yr%2===0?ch:1-ch}))}
  if(t.id==='cusSw'){const c=fam.custody;const cur=parents().indexOf(custodyOf(TODAY()));return safe(store.setFam({...fam,custody:cusNew('week',+t.value,cur<0?0:cur)}))}
- if(t.id==='cusFirst'){const c=fam.custody;return safe(store.setFam({...fam,custody:cusNew(c.rhythm||'we',c.sw??1,+t.value)}))}
+ if(t.id==='cusFirst')return safe(store.setFam({...fam,custody:cusFirstFor(+t.value)}));
+ if(t.id==='onlyMine'){ls.set('h.onlyMine',t.checked);return toast(t.checked?'Vous ne recevrez que vos rappels.':'Vous recevrez tous les rappels.')}
+ if(t.id==='obSep'){const b=$('obSepBox');if(b)b.hidden=!t.checked;return}
  if(t.id==='remH')return safe(store.setFam({...fam,remind:+t.value}));
  if(t.id==='splitS')return safe(store.setFam({...fam,split:+t.value}));
 });
 document.addEventListener('submit',e=>{if(e.target.dataset.ladd){e.preventDefault();const l=lists.find(x=>x.id===e.target.dataset.ladd);const inp=e.target.querySelector('input');const v=inp.value.trim().slice(0,60);if(!l||!v)return;render.keep=true;safe(store.putList({...l,items:[...(l.items||[]),{t:v,d:false}]})).then(()=>{const n=$('la-'+l.id);if(n)n.focus()});return}
  if(e.target.id==='parF'){e.preventDefault();const n=$('parN').value.trim().slice(0,20);if(!n)return;if(n.toLowerCase()===me.name.toLowerCase())return toast('Indiquez le prénom de l\'autre parent.');return safe(store.setFam({...fam,parents:[parents()[0],n]})).then(()=>toast(n+' ajouté à la famille.'))}
+ if(e.target.id==='jrF'){e.preventDefault();const v=$('jrT').value.trim().slice(0,200);if(!v)return;const j=[...(fam.journal||[]),{id:uid(),t:v,by:me.name,at:new Date().toISOString(),child:kidIn(noAcc(v.toLowerCase()))}].slice(-60);render.keep=true;return safe(store.setFam({...fam,journal:j})).then(()=>toast("Noté. L'autre parent le verra.",'owl-happy'))}
  if(e.target.id==='kidF'){e.preventDefault();const n=$('kidN').value.trim().slice(0,20);if(!n)return;const k=[...(fam.kids||[])];if(k.some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast('Cet enfant est déjà dans la famille.');const used=k.map(x=>x.c);let c=0;while(used.includes(c)&&c<4)c++;k.push({name:n,c});safe(store.setFam({...fam,kids:k}))}});
 
 /* ---------- démarrage ---------- */
