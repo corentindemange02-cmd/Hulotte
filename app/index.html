@@ -98,7 +98,7 @@ nav.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
 <button data-tab="lists"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Listes</button>
 <button data-tab="family"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5M15 15.5c2.5 0 4.5 1.2 5.5 3.5"/></svg>Famille</button>
 </nav>
-<button class="fab" id="fab" aria-label="Photographier un mot ou un ticket" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<button class="fab" id="fab" aria-label="Ajouter : photo, voix ou texte" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 <input id="pic" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
 <div id="sheet"></div><div id="toast"></div>
 
@@ -254,10 +254,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const timeTxt=t=>t?t.replace(':',' h '):'';
 function custodyOf(dateStr){
  if(!fam||!fam.custody||!fam.custody.on||parents().length<2)return null;
- const d=parse(dateStr),wd=d.getDay();if(wd!==0&&wd!==6)return null;
- const sat=wd===6?d:add(d,-1);const start=parse(fam.custody.start);
- const weeks=Math.round((sat-start)/(7*864e5));return parents()[((weeks%2)+2)%2===0?fam.custody.first:1-fam.custody.first];
+ const c=fam.custody,P=parents(),d=parse(dateStr);
+ if((c.rhythm||'we')==='we'){const wd=d.getDay();if(wd!==0&&wd!==6)return null;const sat=wd===6?d:add(d,-1);const weeks=Math.round((sat-parse(c.start))/(7*864e5));return P[((weeks%2)+2)%2===0?c.first:1-c.first]}
+ const sw=c.sw??1,blk=add(d,-((d.getDay()-sw+7)%7)),w=Math.round((blk-parse(c.start))/(7*864e5));return P[((w%2)+2)%2===0?c.first:1-c.first];
 }
+function cusNew(r,sw,first){const n=now();const start=r==='we'?ymd(add(n,(6-n.getDay()+7)%7)):ymd(add(n,-((n.getDay()-sw+7)%7)));return {on:true,rhythm:r,sw,start,first}}
+function cusRef(){const r=fam?.custody?.rhythm||'we';return r==='we'?ymd(add(now(),(6-now().getDay()+7)%7)):TODAY()}
 const parCol=p=>parents().indexOf(p)===0?'#5b8def':'#e8833a';
 function gcal(ev){
  const d=parse(ev.date),f=x=>ymd(x).replace(/-/g,'');let dates;
@@ -291,7 +293,7 @@ function vHome(){
  let w='';for(let n=0;n<7;n++){const d=add(now(),n),k=ymd(d),es=events.filter(e=>e.date===k);const c=custodyOf(k);
   w+=`<button type="button" class="wd ${n===0?'today':''} ${selDay===k?'sel':''}" data-day="${k}" aria-pressed="${selDay===k}" aria-label="${esc(longDate(d))}, ${es.length} événement${es.length>1?'s':''}"><small>${J[d.getDay()]}</small><b>${d.getDate()}</b><span class="dots">${es.slice(0,3).map(e=>`<i style="background:${kidCol(e.child)[1]}"></i>`).join('')}${c?`<i style="background:${parCol(c)};width:10px;border-radius:2px"></i>`:''}</span></button>`}
  const tc=custodyOf(TMR());
- const tmrCard=tm.length?`<section class="tmr up"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Demain · ${esc(longDate(add(now(),1)))}</h2><span class="pill"><i></i>${fam?.remind??20} h</span></div>${tm.map(ev=>`<div style="display:flex;flex-direction:column;gap:8px"><div><h3 style="font-size:20px;font-weight:600;letter-spacing:-.02em">${esc(ev.title)}</h3><span class="meta">${esc([ev.child,timeTxt(ev.time),ev.place].filter(Boolean).join(' · '))}</span></div>${(ev.prepare||[]).length?`<ul class="chk">${ev.prepare.map((p,j)=>{const dn=(ev.done||[]).includes(j);return `<li><label class="${dn?'done':''}"><input type="checkbox" data-ev="${esc(ev.id)}" data-j="${j}" ${dn?'checked':''}><span>${esc(p)}</span></label></li>`}).join('')}</ul>`:''}</div>`).join('')}${tot?`<div class="prog" aria-hidden="true"><div style="width:${Math.round((tot-todo)/tot*100)}%"></div></div><span class="sm" style="color:var(--ork)">${todo?`${tot-todo} sur ${tot} prêt${tot-todo>1?'s':''}.`:'Tout est prêt. Bonne soirée !'}</span>`:''}${tc?`<span class="sm mut">Ce week-end, les enfants sont chez ${esc(tc)}.</span>`:''}</section>`:`<section class="tmr up"><h2>Demain</h2><p style="font-size:17px;font-weight:500">Rien de prévu. Profitez-en.</p>${tc?`<span class="sm mut">Les enfants sont chez ${esc(tc)}.</span>`:''}</section>`;
+ const tmrCard=tm.length?`<section class="tmr up"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Demain · ${esc(longDate(add(now(),1)))}</h2><span class="pill"><i></i>${fam?.remind??20} h</span></div>${tm.map(ev=>`<div style="display:flex;flex-direction:column;gap:8px"><div><h3 style="font-size:20px;font-weight:600;letter-spacing:-.02em">${esc(ev.title)}</h3><span class="meta">${esc([ev.child,timeTxt(ev.time),ev.place].filter(Boolean).join(' · '))}</span></div>${(ev.prepare||[]).length?`<ul class="chk">${ev.prepare.map((p,j)=>{const dn=(ev.done||[]).includes(j);return `<li><label class="${dn?'done':''}"><input type="checkbox" data-ev="${esc(ev.id)}" data-j="${j}" ${dn?'checked':''}><span>${esc(p)}</span></label></li>`}).join('')}</ul>`:''}</div>`).join('')}${tot?`<div class="prog" aria-hidden="true"><div style="width:${Math.round((tot-todo)/tot*100)}%"></div></div><span class="sm" style="color:var(--ork)">${todo?`${tot-todo} sur ${tot} prêt${tot-todo>1?'s':''}.`:'Tout est prêt. Bonne soirée !'}</span>`:''}${tc?`<span class="sm mut">${fam.custody?.rhythm==='week'?'Demain':'Ce week-end'}, les enfants sont chez ${esc(tc)}.</span>`:''}</section>`:`<section class="tmr up"><h2>Demain</h2><p style="font-size:17px;font-weight:500">Rien de prévu. Profitez-en.</p>${tc?`<span class="sm mut">Les enfants sont chez ${esc(tc)}.</span>`:''}</section>`;
  const list=selDay?events.filter(e=>e.date===selDay):sorted();
  const h=now().getHours();
  return `<div class="up" style="padding-top:20px"><span class="sm mut">${esc(cap(longDate(now())))}</span><h1 class="ttl">${h<18?'Bonjour':'Bonsoir'} ${esc(me.name)}</h1><p class="mut" style="margin-top:4px">${todo?`${todo} chose${todo>1?'s':''} à préparer pour demain.`:tm.length?'Tout est prêt pour demain.':`${sorted().length} événement${sorted().length>1?'s':''} à venir.`}</p></div>
@@ -308,7 +310,7 @@ function vAgenda(){
  for(let i=0;i<42;i++){const d=add(first,i-off),k=ymd(d),es=events.filter(e=>e.date===k),c=custodyOf(k);
   const hl=holOf(k);cells+=`<button type="button" class="cd ${hl?'hol':''} ${d.getMonth()!==m.getMonth()?'o':''} ${k===TODAY()?'t':''} ${selDay===k?'s':''}" data-cday="${k}" aria-label="${esc(longDate(d))}, ${es.length} événement${es.length>1?'s':''}${c?', chez '+esc(c):''}${hl?', '+esc(hl):''}"><span>${d.getDate()}</span><span class="dots" style="width:auto;height:5px">${es.slice(0,3).map(e=>`<i style="background:${kidCol(e.child)[1]}"></i>`).join('')}</span>${c?`<i class="cus" style="background:${parCol(c)}"></i>`:''}</button>`}
  const sd=selDay||TODAY();const list=events.filter(e=>e.date===sd).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
- const leg=`<div class="legend">${fam?.custody?.on&&parents().length>1?parents().map(p=>`<span><i style="background:${parCol(p)}"></i>Week-end chez ${esc(p)}</span>`).join(''):''}${fam?.zone?`<span><i style="background:rgba(58,167,109,.35);height:8px"></i>Vacances zone ${esc(fam.zone)}</span>`:''}</div>`;
+ const leg=`<div class="legend">${fam?.custody?.on&&parents().length>1?parents().map(p=>`<span><i style="background:${parCol(p)}"></i>Chez ${esc(p)}</span>`).join(''):''}${fam?.zone?`<span><i style="background:rgba(58,167,109,.35);height:8px"></i>Vacances zone ${esc(fam.zone)}</span>`:''}</div>`;
  return `<div class="up" style="padding-top:20px"><h1 class="ttl">Agenda</h1></div>
 <div class="mhd"><button type="button" id="mPrev" aria-label="Mois précédent">‹</button><b style="font-size:17px">${cap(MOIS[m.getMonth()])} ${m.getFullYear()}</b><button type="button" id="mNext" aria-label="Mois suivant">›</button></div>
 <div class="cal">${cells}</div>${leg}
@@ -371,17 +373,19 @@ function vFamily(){
  const P=parents();const c=fam?.custody||{on:false};
  return `<div class="up" style="padding-top:20px"><h1 class="ttl">${esc(fam?.name||'Famille')}</h1></div>
 <section class="sec"><div class="hd"><h2>Parents</h2></div><div class="card fam">${P.map(p=>`<div class="row"><span class="tag" style="background:var(--soft);font-size:14px;padding:6px 12px">${esc(p)}${p===me.name?' (vous)':''}</span></div>`).join('')}
-${P.length<2?`<p class="sm mut">Invitez l'autre parent : il ouvre Hulotte, choisit « Rejoindre » et tape ce code.</p>`:''}<div class="row" style="justify-content:space-between"><span class="code">${esc(me.family)}</span><button class="btn sm2 ghost" type="button" id="copy">Copier le code</button></div>${mode!=='db'?'<p class="sm" style="color:var(--ork)">Le partage ne marche pas hors ligne : le code ne sert que sur ce téléphone.</p>':''}</div></section>
+${P.length<2?`<p class="sm mut">Parents séparés, ou l'autre parent n'a pas encore Hulotte ? Ajoutez son prénom pour la garde et le partage des dépenses.</p><form class="row" id="parF"><input id="parN" placeholder="Prénom de l'autre parent" maxlength="20" autocomplete="off" aria-label="Prénom de l'autre parent"><button class="btn sm2" type="submit">Ajouter</button></form>`:(mode!=='db'?`<button class="lnk" type="button" id="parDel">Retirer ${esc(P[1])}</button>`:'')}<div class="row" style="justify-content:space-between"><span class="code">${esc(me.family)}</span><button class="btn sm2 ghost" type="button" id="copy">Copier le code</button></div>${mode!=='db'?'<p class="sm" style="color:var(--ork)">Le partage ne marche pas hors ligne : le code ne sert que sur ce téléphone.</p>':''}</div></section>
 <section class="sec"><div class="hd"><h2>Enfants</h2></div><div class="card fam">${(fam?.kids||[]).map((k,i)=>{const[bg,fg]=kidCol(k.name);return `<div class="row" style="justify-content:space-between"><div style="display:flex;flex-direction:column;gap:3px"><span class="tag" style="background:${bg};color:${fg};font-size:14px;padding:6px 12px;align-self:flex-start">${esc(k.name)}</span>${(()=>{const f=k.info||{};const t=[f.classe,f.taille&&('taille '+f.taille),f.pointure&&('pointure '+f.pointure),f.allergies&&('allergies : '+f.allergies)].filter(Boolean).join(' · ');return t?`<span class="kinfo">${esc(t)}</span>`:''})()}</div><div class="row" style="gap:12px"><button class="lnk" type="button" data-kinfo="${i}">Fiche</button><button class="lnk" type="button" data-kdel="${i}">Retirer</button></div></div>`}).join('')}
 <form class="row" id="kidF"><label for="kidN" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Prénom de l'enfant</label><input id="kidN" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="btn sm2" type="submit">Ajouter</button></form></div></section>
-<section class="sec"><div class="hd"><h2>Garde partagée</h2></div><div class="card fam"><label class="sw"><span>Un week-end sur deux</span><input type="checkbox" id="cusOn" ${c.on?'checked':''} ${P.length<2?'disabled':''}></label>
-${P.length<2?'<p class="sm mut">Disponible quand les deux parents sont dans la famille.</p>':c.on?`<label class="f">Ce week-end, les enfants sont chez<select id="cusFirst">${P.map((p,i)=>`<option value="${i}" ${(()=>{const sat=add(now(),(6-now().getDay()+7)%7);return custodyOf(ymd(sat))===p})()?'selected':''}>${esc(p)}</option>`).join('')}</select></label><p class="sm mut">Les week-ends apparaissent en couleur dans l'agenda, et chaque événement indique chez qui sont les enfants.</p>`:''}</div></section>
+<section class="sec"><div class="hd"><h2>Parents séparés · garde</h2></div><div class="card fam">
+${P.length<2?'<p class="sm mut">Ajoutez d\'abord l\'autre parent, juste au-dessus.</p>':`<label class="f">Rythme de garde<select id="cusR"><option value="" ${!c.on?'selected':''}>Pas de garde alternée</option><option value="we" ${c.on&&(c.rhythm||'we')==='we'?'selected':''}>Un week-end sur deux</option><option value="week" ${c.on&&c.rhythm==='week'?'selected':''}>Une semaine sur deux</option></select></label>
+${c.on&&c.rhythm==='week'?`<label class="f">Les enfants changent de maison le<select id="cusSw">${[1,2,3,4,5,6,0].map(k=>`<option value="${k}" ${(c.sw??1)===k?'selected':''}>${['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][k]}</option>`).join('')}</select></label>`:''}
+${c.on?`<label class="f">${c.rhythm==='week'?'Cette semaine':'Ce week-end'}, les enfants sont chez<select id="cusFirst">${P.map((p,i)=>`<option value="${i}" ${custodyOf(cusRef())===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><p class="sm mut">${c.rhythm==='week'?'Chaque jour':'Les week-ends'} apparaissent dans l'agenda à la couleur du parent qui a les enfants.</p>`:''}`}</div></section>
 <section class="sec"><div class="hd"><h2>Réglages</h2></div><div class="card fam">
 <label class="f">Zone de vacances scolaires<select id="zoneS"><option value="">Aucune</option>${['A','B','C'].map(z=>`<option value="${z}" ${fam?.zone===z?'selected':''}>Zone ${z}</option>`).join('')}</select></label><p class="sm mut" style="margin-top:-4px">Zone A : Lyon, Bordeaux, Grenoble… · Zone B : Lille, Nantes, Marseille… · Zone C : Paris, Créteil, Versailles, Toulouse, Montpellier.</p>
 <label class="f">Heure du rappel la veille<select id="remH">${[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].map(h=>`<option value="${h}" ${(fam?.remind??20)===h?'selected':''}>${h} h</option>`).join('')}</select></label>
 ${P.length>1?`<label class="f">Répartition des dépenses (${esc(P[0])} / ${esc(P[1])})<select id="splitS">${[50,60,40,70,30].map(v=>`<option value="${v}" ${(fam?.split??50)===v?'selected':''}>${v} / ${100-v}</option>`).join('')}</select></label>`:''}
 ${notifBlock()}</div></section>
-<section class="sec"><div class="hd"><h2>Abonnement</h2></div><div class="card"><div class="plan" style="border-top:0"><span><b>Fondateur</b><br><span class="sm mut">300 premières familles · prix bloqué à vie</span></span><span class="amt">4,19 € / mois</span></div><div class="plan"><span><b>Fondateur annuel</b><br><span class="sm mut">Soit 2,99 € par mois</span></span><span class="amt">35,88 € / an</span></div><p class="sm mut" style="margin-top:8px">Ensuite : 4,99 € par mois, ou 42,49 € par an. Un seul abonnement pour les deux parents.</p><a class="btn" href="https://buy.stripe.com/6oU9AUdgJ9Qqc9Ld597ss09" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">Prendre l'offre mensuelle</a><a class="btn ghost" href="https://buy.stripe.com/aFa8wQfoR6Eeb5Hd597ss0a" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">Prendre l'offre annuelle</a></div></section>
+<section class="sec"><div class="hd"><h2>Abonnement</h2></div><div class="card"><div class="plan" style="border-top:0"><span><b>Fondateur</b><br><span class="sm mut">300 places · prix bloqué à vie</span></span><span class="amt">4,19 € / mois</span></div><div class="plan"><span><b>Fondateur annuel</b><br><span class="sm mut">Soit 2,99 € par mois</span></span><span class="amt">35,88 € / an</span></div><p class="sm mut" style="margin-top:8px">Ensuite : 4,99 € par mois, ou 42,49 € par an. Un seul abonnement pour les deux parents.</p><a class="btn" href="https://buy.stripe.com/6oU9AUdgJ9Qqc9Ld597ss09" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">Prendre l'offre mensuelle</a><a class="btn ghost" href="https://buy.stripe.com/aFa8wQfoR6Eeb5Hd597ss0a" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">Prendre l'offre annuelle</a></div></section>
 <section class="sec"><div class="card" style="display:flex;gap:12px;align-items:center"><svg width="30" height="30" class="owl" aria-hidden="true"><use href="#owl"/></svg><div><b>Parrainage</b><p class="sm mut">Un mois offert pour vous et pour chaque famille invitée, dès la sortie.</p></div></div></section>
 <div style="padding-top:20px;display:flex;flex-direction:column;align-items:flex-start"><button class="lnk" type="button" id="tuto">Revoir la présentation</button>${events.some(e=>e.ex)||expenses.some(e=>e.ex)||lists.some(e=>e.ex)?'<button class="lnk" type="button" id="unseed">Effacer les exemples</button>':'<button class="lnk" type="button" id="seed">Remplir avec des exemples</button>'}<button class="lnk" type="button" id="leave">Quitter cette famille sur ce téléphone</button></div>`;
 }
@@ -450,8 +454,8 @@ function newList(name){if(name){return safe(store.putList({id:uid(),name,created
  sheet(`<h2 style="font-size:20px">Nouvelle liste</h2><form id="nlF" style="display:flex;flex-direction:column;gap:12px"><label class="f">Nom de la liste<input id="nlN" maxlength="30" required placeholder="Anniversaire de Léa"></label><button class="btn" type="submit">Créer</button></form>`,'Nouvelle liste');
  $('nlF').onsubmit=e=>{e.preventDefault();const n=$('nlN').value.trim();if(!n)return;closeSheet();newList(n.slice(0,30))}}
 function kidOptions(sel){return `<option value="">Toute la famille</option>`+(fam.kids||[]).map(k=>`<option ${k.name===sel?'selected':''}>${esc(k.name)}</option>`).join('')}
-function evForm(ev){
- const e=ev||{id:uid(),title:'',date:selDay||TMR(),time:'',place:'',child:'',prepare:[],done:[]};
+function evForm(ev,pre){
+ const e=ev||pre||{id:uid(),title:'',date:selDay||TMR(),time:'',place:'',child:'',prepare:[],done:[]};
  sheet(`<h2 style="font-size:20px">${ev?'Modifier':'Nouvel événement'}</h2>
 <form id="eF" style="display:flex;flex-direction:column;gap:12px"><label class="f">Titre<input id="eT" maxlength="80" required value="${esc(e.title)}" placeholder="Sortie au musée"></label>
 <div class="row"><label class="f" style="flex:1">Date<input id="eD" type="date" required value="${esc(e.date)}"></label><label class="f" style="flex:1">Heure<input id="eH" type="time" value="${esc(e.time)}"></label></div>
@@ -464,8 +468,8 @@ function evForm(ev){
   const n={...e,title:t.slice(0,80),date:d,time:$('eH').value,place:$('eP').value.trim().slice(0,60),child:$('eC').value,prepare:prep,done:(e.done||[]).filter(j=>j<prep.length),by:me.name};
   closeSheet();await safe(store.putEv(n));toast(ev?'Modifié.':'Ajouté à l\'agenda.')};
 }
-function exForm(ex){
- const P=parents();const e=ex||{id:uid(),label:'',amount:'',date:TODAY(),paidBy:me.name,child:'',settled:false};
+function exForm(ex,pre){
+ const P=parents();const e=ex||pre||{id:uid(),label:'',amount:'',date:TODAY(),paidBy:me.name,child:'',settled:false};
  sheet(`<h2 style="font-size:20px">${ex?'Modifier la dépense':'Nouvelle dépense'}</h2>
 <form id="xF" style="display:flex;flex-direction:column;gap:12px"><label class="f">Quoi<input id="xL" maxlength="60" required value="${esc(e.label)}" placeholder="Fournitures scolaires"></label>
 <div class="row"><label class="f" style="flex:1">Montant (€)<input id="xA" inputmode="decimal" required value="${esc(e.amount)}" placeholder="26,00"></label><label class="f" style="flex:1">Date<input id="xD" type="date" required value="${esc(e.date)}"></label></div>
@@ -519,7 +523,59 @@ $('pic').addEventListener('change',e=>{const f=e.target.files[0];e.target.value=
  if(!sample){sheet(shot(url)+`<p class="err">La lecture des photos par l'IA arrive avec la version complète. Vous pouvez ${photoKind==='ticket'?'ajouter la dépense':'ajouter l\'événement'} à la main.</p><button class="btn" type="button" id="man">Ajouter à la main</button>`);$('man').onclick=()=>photoKind==='ticket'?exForm():evForm();return}
  if(photoKind==='ticket')readTicket(url,f);else readNote(url,async()=>{const b=await shrink(f);return await sample.json(P_NOTE("Voici la photo ou la capture d'un mot reçu par des parents."),{images:[b]})});
 });
-function askPhoto(){sheet(`<h2 style="font-size:20px">Que voulez-vous photographier ?</h2><div class="choice"><button type="button" id="pN"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>Un mot, une affiche<small>Va dans l'agenda</small></button><button type="button" id="pT"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Un ticket, une facture<small>Va dans les dépenses</small></button></div>`,'Photo');
+
+/* ---------- ajout à la voix ou au clavier ---------- */
+const noAcc=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'');
+function parseSay(raw){
+ let t=' '+raw.replace(/[’']/g,"'").replace(/([,;!?]|\.(?!\d))/g,' $1 ').replace(/\s+/g,' ').trim()+' ';
+ let n=noAcc(t.toLowerCase());
+ const cut=re=>{const m=n.match(re);if(!m)return null;const a=m.index,b=a+m[0].length;t=t.slice(0,a)+' '.repeat(b-a)+t.slice(b);n=n.slice(0,a)+' '.repeat(b-a)+n.slice(b);return m};
+ const today=parse(TODAY());let date=null,time='',m;
+ const WD=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+ const MO=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+ const fix=(dd,mm,yy)=>{let d=new Date(yy??today.getFullYear(),mm,dd);if(yy==null&&d<today)d=new Date(today.getFullYear()+1,mm,dd);return d};
+ if(cut(/ (pour |a |d')?apres[- ]demain /))date=add(today,2);
+ else if(cut(/ (pour |d')?(aujourd'?hui|ce soir|ce matin|cet apres[- ]midi) /))date=today;
+ else if(cut(/ (pour |a partir de )?demain /))date=add(today,1);
+ else if(m=cut(/ dans (\d+|un|une|deux|trois) (jours?|semaines?) /)){const k={un:1,une:1,deux:2,trois:3}[m[1]]||+m[1];date=add(today,/sem/.test(m[2])?7*k:k)}
+ else if(m=cut(/ (le |pour le |au )?(\d{1,2}|1er|premier) (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)( (\d{4}))? /)){const dd=/^\d/.test(m[2])?parseInt(m[2]):1;date=fix(dd,MO.indexOf(m[3]),m[5]?+m[5]:null)}
+ else if(m=cut(/ (le |pour le |au )?(\d{1,2})[\/.](\d{1,2})([\/.](\d{2,4}))? /)){date=fix(+m[2],+m[3]-1,m[5]?(m[5].length==2?2000+ +m[5]:+m[5]):null)}
+ else if(m=cut(/ (ce |pour |le |a partir de )?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)( prochain| matin| soir| apres-midi)? /)){const k=WD.indexOf(m[2]);let g=(k-today.getDay()+7)%7;if(g===0)g=7;date=add(today,g)}
+ else if(cut(/ (la )?semaine prochaine /))date=add(today,7);
+ else if(m=cut(/ (le |pour le )(\d{1,2}|1er) /)){const dd=parseInt(m[2])||1;let d=new Date(today.getFullYear(),today.getMonth(),dd);if(d<today)d=new Date(today.getFullYear(),today.getMonth()+1,dd);date=d}
+ const p2=x=>String(x).padStart(2,'0');
+ if(m=cut(/ (a |vers |pour |de )?midi( et (demie?|quart)| (\d{2}))? /))time='12:'+(m[3]?(m[3].startsWith('d')?'30':'15'):m[4]||'00');
+ else if(cut(/ (a |vers )?minuit /))time='00:00';
+ else if(m=cut(/ (a |vers |pour |de |des )?(\d{1,2}) ?(h|heures?|:) ?(\d{2})?( et (demie?|quart))?( (du matin|de l'apres[- ]midi|du soir))? /)){let H=+m[2],M=m[4]?+m[4]:m[6]?(m[6].startsWith('d')?30:15):0;if(m[8]&&!/matin/.test(m[8])&&H<12)H+=12;if(H<24&&M<60)time=p2(H)+':'+p2(M)}
+ let amount=null;if(m=cut(/ (de |pour )?(\d+(?:[.,]\d{1,2})?) ?(€|euros?)( (\d{1,2}))? /))amount=parseFloat(m[2].replace(',','.'))+(m[5]?+m[5]/100:0);
+ let child='';for(const k of (fam?.kids||[])){const re=new RegExp(' (pour |de |avec |a )?'+noAcc(k.name.toLowerCase()).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' ');if(cut(re)){child=k.name;break}}
+ let prep=[];if(m=n.match(/ (prevoir|penser a prendre|penser a|il faut prendre|apporter|ramener) (.+)$/)){prep=t.slice(m.index+m[1].length+2).split(/,| et /).map(x=>x.trim()).filter(Boolean).slice(0,8);t=t.slice(0,m.index);n=n.slice(0,m.index)}
+ let title=t.replace(/\s+/g,' ').trim();
+ const lead=/^(peux-tu |tu peux |est-ce que tu peux |hulotte,? )?(note[sz]?|ajoute[sz]?|mets?|rappelle|programme[sz]?|cree[sz]?|enregistre[sz]?|inscris)(-moi|-nous| moi| nous)?( que)?\s*/i;
+ const junk=/^(?:(?:pour|le|la|les|un|une|des|de|du|a|à|au|aux|et|il y a|j'ai|on a)(?=\s|$)|l'|d'|[,;.!?])\s*/i,junkEnd=/(?:\s+(?:pour|le|la|les|un|une|de|du|a|à|au|et)|\s*[,;.!?])$/i;
+ title=title.replace(lead,'');for(let k=0;k<5;k++)title=title.replace(junk,'').replace(junkEnd,'');
+ title=title.replace(/\s+([,;.!?])/g,'$1').replace(/\brdv\b/gi,'rendez-vous').replace(/\s*,\s*$/,'').trim();
+ if(amount!=null&&/depens|achat|achete|paye|payé|ticket|facture|cantine|courses|fournitures/i.test(noAcc(raw))){title=title.replace(/^(une |la )?(depense|dépense|achat)( de| pour)?\s*/i,'')}
+ return {title:cap(title||'Rendez-vous'),date:date?ymd(date):null,time,child,amount,prepare:prep};
+}
+function sayForm(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ sheet(`<h2 style="font-size:20px">Dites-le à Hulotte</h2><p class="sm mut">Par exemple : « Lundi midi, rendez-vous chez le dentiste pour Léa » ou « Dépense de 26 euros, fournitures scolaires ».</p>
+<form id="sF" style="display:flex;flex-direction:column;gap:12px;margin-top:10px"><div class="row" style="align-items:stretch"><textarea id="sT" rows="3" maxlength="300" style="flex:1;font:inherit;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;resize:none" placeholder="Écrivez, ou touchez le micro"></textarea>${SR?'<button class="btn sm2" type="button" id="sMic" aria-label="Parler" style="width:52px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':''}</div>
+${SR?'':'<p class="sm mut">Astuce : touchez le micro du clavier pour dicter.</p>'}<p class="err" id="sE"></p><button class="btn" type="submit">Continuer</button></form>`,'Dire ou écrire');
+ setTimeout(()=>{try{$('sT').focus()}catch(e){}},250);
+ let rec=null;
+ if(SR)$('sMic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;const base=$('sT').value?$('sT').value+' ':'';
+  rec.onresult=ev=>{let x='';for(const r of ev.results)x+=r[0].transcript;$('sT').value=base+x};
+  rec.onerror=ev=>{$('sE').textContent=ev.error==='not-allowed'?"Autorisez le micro pour Hulotte, ou utilisez le micro du clavier.":"Je n'ai pas bien entendu. Réessayez."};
+  rec.onend=()=>{rec=null;$('sMic')&&$('sMic').classList.remove('ghost');if($('sT').value.trim())$('sF').requestSubmit()};
+  $('sMic').classList.add('ghost');try{rec.start()}catch(e){rec=null}};
+ $('sF').onsubmit=x=>{x.preventDefault();const v=$('sT').value.trim();if(!v){$('sE').textContent='Dites ou écrivez ce qu\'il faut noter.';return}
+  const r=parseSay(v);
+  if(r.amount!=null&&/depens|achat|achete|paye|ticket|facture|euro|€/i.test(noAcc(v))&&!r.time){exForm(null,{id:uid(),label:r.title,amount:String(r.amount).replace('.',','),date:r.date||TODAY(),paidBy:me.name,child:r.child,settled:false});toast('Vérifiez, puis enregistrez.');return}
+  evForm(null,{id:uid(),title:r.title,date:r.date||TMR(),time:r.time,place:'',child:r.child,prepare:r.prepare,done:[]});toast(r.date?'Vérifiez, puis enregistrez.':'Pas de date entendue : demain par défaut.')};
+}
+function askPhoto(){sheet(`<h2 style="font-size:20px">Que voulez-vous ajouter ?</h2><div class="choice"><button type="button" id="pN"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>Un mot, une affiche<small>Va dans l'agenda</small></button><button type="button" id="pT"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Un ticket, une facture<small>Va dans les dépenses</small></button></div><button class="btn ghost" type="button" id="say" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Le dire ou l'écrire</button>`,'Ajouter');
  $('pN').onclick=()=>{photoKind='note';closeSheet();$('pic').click()};$('pT').onclick=()=>{photoKind='ticket';closeSheet();$('pic').click()}}
 
 /* ---------- événements ---------- */
@@ -545,6 +601,8 @@ document.addEventListener('click',async e=>{
  if(t.id==='copy'){try{await navigator.clipboard.writeText(me.family);toast('Code copié.')}catch(err){toast('Code : '+me.family)}return}
  if(d.kdel!=null){const k=[...(fam.kids||[])];k.splice(+d.kdel,1);return safe(store.setFam({...fam,kids:k}))}
  if(t.id==='tuto')return tutorial(0);
+ if(t.id==='parDel')return safe(store.setFam({...fam,parents:[parents()[0]],custody:{on:false}}));
+ if(t.id==='say')return sayForm();
  if(t.id==='seed')return seed();
  if(t.id==='notifOn')return notifOn();
  if(t.id==='notifTest')return notifTest();
@@ -562,12 +620,14 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.checked&&ev.date===TMR()&&left()===0)setTimeout(celebrate,250);render.keep=true;return safe(store.putEv({...ev,done}))}
  if(t.dataset.li){const l=lists.find(x=>x.id===t.dataset.li);if(!l)return;const it=(l.items||[]).map((x,j)=>j===+t.dataset.j?{...x,d:t.checked}:x);render.keep=true;return safe(store.putList({...l,items:it}))}
  if(t.id==='zoneS')return safe(store.setFam({...fam,zone:t.value}));
- if(t.id==='cusOn'){const sat=add(now(),(6-now().getDay()+7)%7);return safe(store.setFam({...fam,custody:{on:t.checked,start:ymd(sat),first:0}}))}
- if(t.id==='cusFirst'){const sat=add(now(),(6-now().getDay()+7)%7);return safe(store.setFam({...fam,custody:{on:true,start:ymd(sat),first:+t.value}}))}
+ if(t.id==='cusR'){if(!t.value)return safe(store.setFam({...fam,custody:{on:false}}));return safe(store.setFam({...fam,custody:cusNew(t.value,fam.custody?.sw??1,0)}))}
+ if(t.id==='cusSw'){const c=fam.custody;const cur=parents().indexOf(custodyOf(TODAY()));return safe(store.setFam({...fam,custody:cusNew('week',+t.value,cur<0?0:cur)}))}
+ if(t.id==='cusFirst'){const c=fam.custody;return safe(store.setFam({...fam,custody:cusNew(c.rhythm||'we',c.sw??1,+t.value)}))}
  if(t.id==='remH')return safe(store.setFam({...fam,remind:+t.value}));
  if(t.id==='splitS')return safe(store.setFam({...fam,split:+t.value}));
 });
 document.addEventListener('submit',e=>{if(e.target.dataset.ladd){e.preventDefault();const l=lists.find(x=>x.id===e.target.dataset.ladd);const inp=e.target.querySelector('input');const v=inp.value.trim().slice(0,60);if(!l||!v)return;render.keep=true;safe(store.putList({...l,items:[...(l.items||[]),{t:v,d:false}]})).then(()=>{const n=$('la-'+l.id);if(n)n.focus()});return}
+ if(e.target.id==='parF'){e.preventDefault();const n=$('parN').value.trim().slice(0,20);if(!n)return;if(n.toLowerCase()===me.name.toLowerCase())return toast('Indiquez le prénom de l\'autre parent.');return safe(store.setFam({...fam,parents:[parents()[0],n]})).then(()=>toast(n+' ajouté à la famille.'))}
  if(e.target.id==='kidF'){e.preventDefault();const n=$('kidN').value.trim().slice(0,20);if(!n)return;const k=[...(fam.kids||[])];if(k.some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast('Cet enfant est déjà dans la famille.');const used=k.map(x=>x.c);let c=0;while(used.includes(c)&&c<4)c++;k.push({name:n,c});safe(store.setFam({...fam,kids:k}))}});
 
 /* ---------- démarrage ---------- */
