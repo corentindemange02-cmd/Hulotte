@@ -339,6 +339,34 @@ ${ls2.length?ls2.map(l=>{const it=l.items||[];const dn=it.filter(x=>x.d).length;
 <div class="acts">${dn?`<button type="button" data-lclr="${esc(l.id)}">Effacer les éléments cochés</button>`:''}<button type="button" data-ldel="${esc(l.id)}">Supprimer la liste</button></div></section>`}).join(''):`<div class="empty up" style="margin-top:16px">Aucune liste pour l'instant.</div>`}
 <section class="sec"><div class="hd"><h2>Nouvelle liste</h2></div><div class="chips">${['Courses','Sac de piscine','Valise des vacances','Fournitures scolaires'].map(n=>`<button type="button" data-lnew="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" data-lnew="">Autre…</button></div></section>`;
 }
+
+/* ---------- rappels sur le téléphone ---------- */
+const canNotif=()=>'Notification' in window&&'serviceWorker' in navigator;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+function notifBlock(){
+ if(!canNotif())return `<p class="sm mut">${isIOS()&&!standalone()?"Pour recevoir les rappels sur l'iPhone, ajoutez Hulotte à l'écran d'accueil : bouton Partager, puis « Sur l'écran d'accueil ». Ouvrez ensuite Hulotte depuis son icône.":"Ce navigateur ne permet pas les notifications."}</p>`;
+ if(Notification.permission==='denied')return `<p class="sm mut">Les notifications sont bloquées. Autorisez-les dans les réglages du téléphone (Notifications, puis Hulotte).</p>`;
+ if(Notification.permission!=='granted')return `<button class="btn" type="button" id="notifOn" style="width:100%;margin-top:6px">Activer les rappels sur ce téléphone</button><p class="sm mut">La veille de chaque événement, à l'heure choisie, Hulotte vous envoie une notification avec ce qu'il faut préparer.</p>`;
+ return `<p class="sm" style="margin:6px 0">✅ Rappels activés sur ce téléphone.</p><button class="btn" type="button" id="notifTest" style="width:100%">Recevoir un rappel de test</button>`;
+}
+function remBody(e){const p=(e.prepare||[]).filter(x=>!(e.done||[]).includes(x));return (e.time?e.time.replace(':',' h ')+' · ':'')+(p.length?'À préparer : '+p.join(', '):(e.place||''))}
+async function notify(title,body,tag){
+ try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,{body,tag,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});return true}
+ catch(err){try{new Notification(title,{body,icon:'icon-192.png'});return true}catch(e2){return false}}
+}
+function checkReminders(){
+ if(!canNotif()||Notification.permission!=='granted'||!fam)return;
+ const h=fam?.remind??20,sent=ls.get('h.notified',{}),t=now();let changed=false;
+ events.forEach(e=>{if(!e.date)return;const d=parse(e.date);const rt=add(d,-1);rt.setHours(h,0,0,0);const end=new Date(d);end.setHours(23,59,0,0);const key=e.id+'@'+e.date;
+  if(t>=rt&&t<=end&&!sent[key]){sent[key]=1;changed=true;const who=e.child?' pour '+e.child:'';notify((e.date===TODAY()?"Aujourd'hui":'Demain')+who+' 🦉',e.title+(remBody(e)?' · '+remBody(e):''),key)}});
+ if(changed)ls.set('h.notified',sent);
+}
+setInterval(checkReminders,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});
+async function notifOn(){if(!canNotif())return toast("Les notifications ne sont pas disponibles ici.");const p=await Notification.requestPermission();render();if(p==='granted'){toast('Rappels activés.');checkReminders()}else toast("Notifications refusées.")}
+function notifTest(){const up=events.filter(e=>e.date>=TODAY()).sort((a,b)=>a.date<b.date?-1:1)[0];
+ const title=up?'Demain'+(up.child?' pour '+up.child:'')+' 🦉':'Demain pour Léa 🦉';const body=up?up.title+(remBody(up)?' · '+remBody(up):''):'Sortie au musée · 8 h 30 · À préparer : pique-nique, gourde, 5 €';
+ toast('Rappel de test dans 5 secondes…');setTimeout(()=>notify(title,body,'test-'+Date.now()),5000)}
 function vFamily(){
  const P=parents();const c=fam?.custody||{on:false};
  return `<div class="up" style="padding-top:20px"><h1 class="ttl">${esc(fam?.name||'Famille')}</h1></div>
@@ -352,7 +380,7 @@ ${P.length<2?'<p class="sm mut">Disponible quand les deux parents sont dans la f
 <label class="f">Zone de vacances scolaires<select id="zoneS"><option value="">Aucune</option>${['A','B','C'].map(z=>`<option value="${z}" ${fam?.zone===z?'selected':''}>Zone ${z}</option>`).join('')}</select></label><p class="sm mut" style="margin-top:-4px">Zone A : Lyon, Bordeaux, Grenoble… · Zone B : Lille, Nantes, Marseille… · Zone C : Paris, Créteil, Versailles, Toulouse, Montpellier.</p>
 <label class="f">Heure du rappel la veille<select id="remH">${[18,19,20,21].map(h=>`<option value="${h}" ${(fam?.remind??20)===h?'selected':''}>${h} h</option>`).join('')}</select></label>
 ${P.length>1?`<label class="f">Répartition des dépenses (${esc(P[0])} / ${esc(P[1])})<select id="splitS">${[50,60,40,70,30].map(v=>`<option value="${v}" ${(fam?.split??50)===v?'selected':''}>${v} / ${100-v}</option>`).join('')}</select></label>`:''}
-<p class="sm mut">Les rappels s'affichent dans l'appli. Les notifications sur le téléphone arriveront avec la version installable.</p></div></section>
+${notifBlock()}</div></section>
 <section class="sec"><div class="hd"><h2>Abonnement</h2></div><div class="card"><div class="plan" style="border-top:0"><span><b>Fondateur</b><br><span class="sm mut">Prix bloqué à vie</span></span><span class="amt">2,99 € / mois</span></div><div class="plan"><span><b>Famille</b><br><span class="sm mut">Les deux parents</span></span><span class="amt">4,99 € / mois</span></div><div class="plan"><span><b>Premium</b><br><span class="sm mut">Nounou, grands-parents, garde partagée</span></span><span class="amt">7,49 € / mois</span></div><p class="sm mut" style="margin-top:8px">Prix en annuel. Version de test : rien n'est facturé.</p></div></section>
 <section class="sec"><div class="card" style="display:flex;gap:12px;align-items:center"><svg width="30" height="30" class="owl" aria-hidden="true"><use href="#owl"/></svg><div><b>Parrainage</b><p class="sm mut">Un mois offert pour vous et pour chaque famille invitée, dès la sortie.</p></div></div></section>
 <div style="padding-top:20px;display:flex;flex-direction:column;align-items:flex-start"><button class="lnk" type="button" id="tuto">Revoir la présentation</button>${events.some(e=>e.ex)||expenses.some(e=>e.ex)||lists.some(e=>e.ex)?'<button class="lnk" type="button" id="unseed">Effacer les exemples</button>':'<button class="lnk" type="button" id="seed">Remplir avec des exemples</button>'}<button class="lnk" type="button" id="leave">Quitter cette famille sur ce téléphone</button></div>`;
@@ -518,6 +546,8 @@ document.addEventListener('click',async e=>{
  if(d.kdel!=null){const k=[...(fam.kids||[])];k.splice(+d.kdel,1);return safe(store.setFam({...fam,kids:k}))}
  if(t.id==='tuto')return tutorial(0);
  if(t.id==='seed')return seed();
+ if(t.id==='notifOn')return notifOn();
+ if(t.id==='notifTest')return notifTest();
  if(t.id==='unseed')return unseed();
  if(d.kinfo!=null)return kidForm(+d.kinfo);
  if(d.lnew!=null)return newList(d.lnew);
