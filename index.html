@@ -11,7 +11,7 @@
    IDEA: une page produit sobre, comme une fiche Apple.
    PICTURE: le téléphone avec l'écran Hulotte, et le formulaire e-mail en haut.
    COLOUR and TYPE: gris clair, noir, blanc, une touche d'orange ; Inter.
-   LAYOUT: héros centré, problèmes, étapes, tarif, FAQ, pied. */
+   LAYOUT: héros centré, problèmes, étapes, inscription, FAQ, pied. */
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#0e0e10);--card:light-dark(#fff,#1a1a1d);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#555,#a8a8ad);--line:light-dark(#e3e3e6,#2b2b30);--btn:light-dark(#111,#f2f2f2);--onbtn:light-dark(#fff,#111);--or:light-dark(#b85c1a,#f0a060)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -46,7 +46,7 @@ header nav a.l{color:var(--mut);text-decoration:none}
 </style>
 <header class="w">
 <a class="logo" href="#top"><svg class="owl" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14V8l6 4M32 14V8l-6 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="eye"><circle cx="14" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="21" r="2.2" fill="currentColor"/></g><g class="eye"><circle cx="26" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="2.2" fill="currentColor"/></g><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>hulotte</a>
-<nav><a class="l" href="#comment">Comment ça marche</a><a class="l" href="#tarif">Tarif</a><a class="btn" href="#top">Rejoindre la liste</a></nav>
+<nav><a class="l" href="#comment">Comment ça marche</a><a class="l" href="#faq">Questions</a><a class="btn" href="#top">Rejoindre la liste</a></nav>
 </header>
 
 <style>
@@ -105,7 +105,7 @@ header nav a.l{color:var(--mut);text-decoration:none}
 <p class="err" id="qerr" style="margin:0;font-size:14px;color:#c0362c" aria-live="polite"></p>
 <div class="row"><button type="button" class="btn skip" id="qskip">Passer</button><button type="submit" class="btn">Envoyer mes réponses</button></div>
 </form>
-<p class="small">Moins cher qu'un café par semaine. Tarif fondateur à vie pour les 300 premiers inscrits.</p>
+<p class="small">Gratuit et sans engagement. Un seul e-mail à la sortie, rien d'autre.</p>
 
 </section>
 
@@ -145,48 +145,13 @@ header nav a.l{color:var(--mut);text-decoration:none}
 </div></div></section>
 
 <style>
-.price{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-.tog{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;margin-top:10px;position:relative}
-.tog button{border:0;background:none;font:500 14px Inter,sans-serif;color:var(--mut);padding:0 18px;min-height:40px;border-radius:999px;cursor:pointer;transition:color .25s,background .25s;display:flex;align-items:center;gap:8px}
-.tog button[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
-.save{font-size:11px;font-weight:600;color:var(--or);background:rgba(232,131,58,.14);padding:2px 7px;border-radius:999px}
-.tog button[aria-pressed=true] .save{background:rgba(232,131,58,.3);color:#ffb37a}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;width:100%;margin-top:22px;text-align:left;align-items:stretch}
-.pc{position:relative;border:1px solid var(--line);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;background:var(--card);transition:transform .3s,box-shadow .3s}
-.pc:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.08)}
-.pc.hot{border:2px solid var(--or)}
-.pc .badge{position:absolute;top:-12px;left:24px;background:var(--or);color:#fff;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px}
-.pc h3{font-size:18px}.pc .who{font-size:14px;color:var(--mut);margin-top:-8px}
-.amt{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-.amt b{font-size:clamp(38px,5vw,46px);font-weight:600;letter-spacing:-.04em;white-space:nowrap;transition:opacity .2s}
-.amt span{color:var(--mut);font-size:15px}
-.bill{font-size:13px;color:var(--mut);min-height:20px;margin-top:-8px}
-.feat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:15px;flex:1}
-.feat li{display:flex;gap:10px;align-items:flex-start}
-.feat li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:rgba(232,131,58,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8833a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
-.pc .btn{width:100%}.pc .btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
-.ref{width:100%;margin-top:18px;border-radius:22px;padding:22px 24px;background:var(--bg);border:1px dashed var(--line);display:flex;align-items:center;gap:18px;text-align:left;flex-wrap:wrap}
-.ref .ic{width:48px;height:48px;border-radius:14px;background:rgba(232,131,58,.14);display:grid;place-items:center;flex:none}
-.ref div{flex:1 1 260px}.ref h3{font-size:17px}.ref p{font-size:15px;color:var(--mut);margin-top:3px}
-.trial{font-size:14px;color:var(--mut);margin-top:16px}
-.plans.one{max-width:440px;margin-inline:auto;grid-template-columns:1fr}.after{font-size:13px;color:var(--mut);text-align:center;margin:0}
-#rv{border:1px solid var(--line);border-radius:22px;padding:26px;max-width:400px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}#rv::backdrop{background:rgba(0,0,0,.55)}#rv form{display:flex;flex-direction:column;gap:12px}#rv input{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:12px 16px;border-radius:999px}#rv .x{background:none;color:var(--mut);border:1px solid var(--line)}
+.cta{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.cta p{font-size:17px;max-width:34em}
 </style>
-<section class="band white" id="tarif"><div class="w price">
-<h2>Un prix simple, pour toute la famille.</h2>
-<p class="mut" style="font-size:17px;max-width:34em">Moins cher qu'un café par semaine pour ne plus rien oublier. Les 300 premiers bloquent le prix fondateur dès aujourd'hui.</p>
-<div class="tog" role="group" aria-label="Période de paiement"><button type="button" data-p="m" aria-pressed="false">Mensuel</button><button type="button" data-p="a" aria-pressed="true">Annuel <span class="save">−29 %</span></button></div>
-<div class="plans one">
-<div class="pc hot"><span class="badge">300 premiers inscrits</span>
-<h3>Hulotte, tout inclus</h3><p class="who">Une seule offre, pour toute la famille.</p>
-<div class="amt"><b data-m="4,19 €" data-a="2,99 €">2,99 €</b><span>/ mois</span></div>
-<p class="bill" data-m="Prix fondateur gardé à vie. Résiliable à tout moment." data-a="Soit 35,88 € par an, facturés en une fois.">Soit 35,88 € par an, facturés en une fois.</p>
-<ul class="feat"><li>Photos de mots illimitées</li><li>Agenda partagé entre les deux parents</li><li>Listes à préparer et rappels la veille</li><li>Envoi vers Google Agenda ou iPhone</li><li>Mode parents séparés : chacun son planning, une seule source</li><li>Accès pour la nounou et les grands-parents</li><li>Prix fondateur bloqué à vie</li></ul>
-<a class="btn pay" href="https://buy.stripe.com/aFa8wQfoR6Eeb5Hd597ss0a" data-m="https://buy.stripe.com/6oU9AUdgJ9Qqc9Ld597ss09" data-a="https://buy.stripe.com/aFa8wQfoR6Eeb5Hd597ss0a">Réserver ma place</a>
-<p class="after">Après les 300 premiers : 4,99 € par mois, ou 42,49 € par an.</p></div>
-</div>
-<div class="ref"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg></span><div><h3>Parrainez une famille, gagnez un mois</h3><p>Pour chaque famille que vous invitez, vous recevez un mois offert. Et la famille invitée aussi.</p></div></div>
-<p class="trial">Paiement sécurisé par Stripe, au mois ou à l'année. Résiliable à tout moment, et remboursé intégralement si l'appli ne sort pas.</p>
+<section class="band white"><div class="w cta">
+<h2>Soyez prévenu en premier.</h2>
+<p class="mut">Hulotte est en cours de construction. Laissez votre e-mail : on vous écrit une seule fois, le jour de la sortie.</p>
+<a class="btn" href="#top">Je m'inscris gratuitement</a>
 </div></section>
 
 <style>
@@ -194,14 +159,14 @@ header nav a.l{color:var(--mut);text-decoration:none}
 .faq summary{font-weight:600;font-size:17px;cursor:pointer;min-height:28px}.faq p{margin-top:8px;color:var(--mut);font-size:15px}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-block:28px 44px}
 </style>
-<section class="band"><div class="w faq">
+<section class="band" id="faq"><div class="w faq">
 <h2 style="margin-bottom:24px">Questions fréquentes</h2>
 <details open><summary>Quand l'appli sort-elle ?</summary><p>Les inscrits de la liste seront prévenus en premier, avant la sortie publique.</p></details>
 <details><summary>Ça marche avec mon agenda ?</summary><p>Hulotte a son propre agenda partagé, et pourra aussi envoyer les événements vers Google Agenda ou l'agenda de l'iPhone.</p></details>
-<details><summary>L'inscription m'engage à payer ?</summary><p>Non. Vous recevez juste un e-mail à la sortie, et vous décidez à ce moment-là. Si vous réservez votre place au prix fondateur, vous êtes remboursé intégralement si l'appli ne sort pas.</p></details>
+<details><summary>L'inscription est-elle payante ?</summary><p>Non, c'est gratuit et sans engagement. Vous recevez juste un e-mail à la sortie, et vous décidez à ce moment-là si Hulotte vous plaît.</p></details>
+<details><summary>Que faites-vous de mon e-mail ?</summary><p>Il sert uniquement à vous prévenir de la sortie de Hulotte. Il n'est jamais revendu ni partagé.</p></details>
 </div></section>
 
-<dialog id="rv" aria-labelledby="rvt"><form id="rvf" novalidate><b id="rvt" style="font-size:18px">Votre adresse e-mail</b><p class="mut" style="font-size:14px;margin:0">Pour vous prévenir dès la sortie de Hulotte. Vous passez ensuite au paiement sécurisé.</p><input id="rve" type="email" autocomplete="email" placeholder="vous@exemple.fr" required><p id="rverr" style="color:#c0362c;font-size:14px;margin:0;min-height:18px" aria-live="polite"></p><button class="btn" type="submit">Continuer vers le paiement</button><button class="btn x" type="button" id="rvx">Annuler</button></form></dialog>
 <footer class="w"><span>hulotte · l'agenda qui veille pour vous</span><span>© 2026 Hulotte</span></footer>
 
 <script>
@@ -221,7 +186,7 @@ qz.onsubmit=ev=>{ev.preventDefault();if(!qz.querySelector('input:checked')){docu
 qz.addEventListener('change',()=>{document.getElementById('qerr').textContent=''});
 em.value='';
 });
-const els=document.querySelectorAll('h2,.pb,.st,.pc,.faq details,.price > p');
+const els=document.querySelectorAll('h2,.pb,.st,.faq details,.cta > p');
 if('IntersectionObserver' in window){
 const io=new IntersectionObserver(es=>{for(const x of es){if(x.isIntersecting){const t=x.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>{t.style.transitionDelay='';},1300);}}},{threshold:.15});
 els.forEach(el=>{const sib=[...el.parentElement.children].filter(c=>c.matches('.pb,.st,details'));const i=sib.indexOf(el);if(i>0)el.style.transitionDelay=(i*.12)+'s';el.classList.add('rv');io.observe(el);});
@@ -238,19 +203,6 @@ const s=document.createElement('span');s.className='wd';s.textContent=part;fr.ap
 n.replaceWith(fr);
 }
 }
-const tbs=document.querySelectorAll('.tog button');
-tbs.forEach(b=>b.addEventListener('click',()=>{
-const p=b.dataset.p;tbs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-document.querySelectorAll('.amt b,.bill').forEach(el=>{el.style.opacity='0';setTimeout(()=>{el.textContent=el.dataset[p];el.style.opacity='1'},150)});
-document.querySelectorAll('a.pay').forEach(a=>{a.href=a.dataset[p]});window.__per=p;
-}));
-
-{const rv=document.getElementById('rv'),rvf=document.getElementById('rvf'),rve=document.getElementById('rve'),rverr=document.getElementById('rverr');let link='';
-document.querySelectorAll('a.pay').forEach(a=>a.addEventListener('click',e=>{if(!rv.showModal)return;e.preventDefault();link=a.href;rve.value=window.__em||'';rverr.textContent='';rv.showModal();rve.focus()}));
-document.getElementById('rvx').onclick=()=>rv.close();
-rvf.addEventListener('submit',e=>{e.preventDefault();const v=rve.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){rverr.textContent='Vérifiez votre adresse e-mail.';rve.focus();return}
-const per=(window.__per||'a')==='m'?'mensuel':'annuel';send({email:v,resa:'Réservation fondateur ('+per+')'});
-setTimeout(()=>{location.href=link+(link.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(v)},400)});}
 em.addEventListener('input',()=>{if(msg.classList.contains('err')){msg.textContent='';}});
 }
 </script>
