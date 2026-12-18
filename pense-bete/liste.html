@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le pense-bête des parents · Hulotte</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e9ec;font:11pt/1.4 Inter,system-ui,sans-serif;color:#111}
+.sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:13mm 14mm 11mm;display:flex;flex-direction:column;gap:6mm}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:4mm}
+h1{margin:0;font-size:25pt;letter-spacing:-.03em;line-height:1.05}
+header p{margin:2mm 0 0;color:#555;font-size:10.5pt}
+.logo{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13pt}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm 7mm}
+section{break-inside:avoid}
+h2{margin:0 0 2mm;font-size:12.5pt;display:flex;align-items:center;gap:7px}
+h2 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8833a}
+h2 small{font-weight:400;color:#555;font-size:9.5pt;margin-left:auto}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:8px;align-items:flex-start;padding:1.2mm 0;border-bottom:1px solid #ececef;font-size:10.5pt}
+li::before{content:"";flex:none;width:11px;height:11px;border:1.5px solid #111;border-radius:3px;margin-top:2px}
+.tip{background:#f5f5f7;border-radius:10px;padding:4mm 5mm;font-size:10pt;color:#333}
+footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6mm;border-top:1px solid #ddd;padding-top:4mm;font-size:9.5pt;color:#555}
+footer b{color:#111}footer span:last-child{white-space:nowrap}
+.bar{max-width:210mm;margin:16px auto 0;display:flex;justify-content:flex-end;padding:0 4px}
+.bar button{font:500 15px Inter,sans-serif;border:0;border-radius:999px;background:#111;color:#fff;padding:12px 22px;cursor:pointer}
+@media print{body{background:#fff}.sheet{margin:0}.bar{display:none}}
+@media screen and (max-width:700px){.sheet{width:auto;min-height:0;margin:10px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" onclick="window.print()">Imprimer</button></div>
+<main class="sheet">
+<header>
+<div>
+<h1>Le pense-bête des parents</h1>
+<p>Toutes les petites choses qu'on oublie. À coller sur le frigo, à cocher au fil de l'année.</p>
+</div>
+<div class="logo"><svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14V8l6 4M32 14V8l-6 4" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="21" r="6" fill="none" stroke="#111" stroke-width="2.2"/><circle cx="14" cy="21" r="2.2" fill="#111"/><circle cx="26" cy="21" r="6" fill="none" stroke="#111" stroke-width="2.2"/><circle cx="26" cy="21" r="2.2" fill="#111"/><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>hulotte</div>
+</header>
+
+<div class="grid">
+<section><h2><i></i>Chaque semaine <small>le dimanche soir</small></h2><ul>
+<li>Regarder le cahier de liaison et signer les mots</li>
+<li>Vérifier l'agenda ou Pronote pour les devoirs et contrôles</li>
+<li>Préparer le sac de piscine ou de sport (maillot, bonnet, serviette)</li>
+<li>Laver et remettre la tenue de sport dans le sac</li>
+<li>Recharger la carte de cantine si besoin</li>
+<li>Faire le point avec l'autre parent sur la semaine</li>
+</ul></section>
+
+<section><h2><i></i>La veille d'une sortie</h2><ul>
+<li>Autorisation de sortie signée et rendue</li>
+<li>Pique-nique (sans verre ni canette)</li>
+<li>Gourde remplie</li>
+<li>Casquette ou bonnet selon la météo</li>
+<li>Vêtements adaptés et K-way</li>
+<li>Argent demandé, dans une enveloppe au nom de l'enfant</li>
+</ul></section>
+
+<section><h2><i></i>Santé</h2><ul>
+<li>Vaccins à jour dans le carnet de santé</li>
+<li>Certificat médical pour le club de sport</li>
+<li>Ordonnance et médicaments du PAI à jour</li>
+<li>Rendez-vous dentiste, ophtalmo, pédiatre notés</li>
+<li>Traitement anti-poux sous la main</li>
+</ul></section>
+
+<section><h2><i></i>Anniversaires et invitations</h2><ul>
+<li>Répondre à l'invitation avant la date demandée</li>
+<li>Acheter et emballer le cadeau</li>
+<li>Noter l'adresse et l'heure de fin</li>
+<li>Prévoir qui dépose et qui récupère</li>
+</ul></section>
+
+<section><h2><i></i>Chaque trimestre</h2><ul>
+<li>Réunion parents-professeurs</li>
+<li>Payer la cantine, le périscolaire et les activités</li>
+<li>Commander ou payer les photos de classe</li>
+<li>Inscrire aux vacances (centre de loisirs, stages)</li>
+<li>Trier les vêtements devenus trop petits</li>
+</ul></section>
+
+<section><h2><i></i>Garde alternée <small>le jour du changement</small></h2><ul>
+<li>Doudou et affaires de nuit</li>
+<li>Cahiers et devoirs en cours</li>
+<li>Médicaments et carnet de santé</li>
+<li>Affaires de sport ou de piscine de la semaine</li>
+<li>Prévenir l'autre parent des mots et rendez-vous à venir</li>
+</ul></section>
+</div>
+
+<p class="tip"><b>Astuce&nbsp;:</b> le soir, prenez 2 minutes pour regarder ce qui arrive demain. C'est souvent là qu'on évite le pique-nique découvert à 23&nbsp;h.</p>
+
+<footer>
+<span><b>Hulotte</b> fait tout ça pour vous&nbsp;: une photo du mot de l'école, et les deux parents sont prévenus la veille.</span>
+<span><b>hulotte-app.fr</b></span>
+</footer>
+</main>
+</body>
+</html>
