@@ -46,7 +46,7 @@ header nav a.l{color:var(--mut);text-decoration:none}
 </style>
 <header class="w">
 <a class="logo" href="#top"><svg class="owl" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14V8l6 4M32 14V8l-6 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="eye"><circle cx="14" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="21" r="2.2" fill="currentColor"/></g><g class="eye"><circle cx="26" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="2.2" fill="currentColor"/></g><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>hulotte</a>
-<nav><a class="l" href="#comment">Comment ça marche</a><a class="l" href="#faq">Questions</a><a class="btn" href="#top">Rejoindre la liste</a></nav>
+<nav><a class="l" href="#comment">Comment ça marche</a><a class="l" href="#faq">Questions</a><a class="btn" href="#top">Réserver ma place</a></nav>
 </header>
 
 <style>
@@ -61,13 +61,25 @@ header nav a.l{color:var(--mut);text-decoration:none}
 @media(max-width:420px){#f{flex-direction:column;border-radius:22px}#f .btn{width:100%}}
 </style>
 <section class="w hero" id="top">
-<span class="pill up"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8833a;margin-right:8px;vertical-align:1px;animation:pulse 1.8s infinite"></i>Bientôt sur iPhone et Android</span>
+<span class="pill up"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8833a;margin-right:8px;vertical-align:1px;animation:pulse 1.8s infinite"></i>Liste d'attente ouverte · places fondateur</span>
 <h1 class="up" style="animation-delay:.1s">Vous n'avez plus à tout retenir.</h1>
 <p class="lead mut up" style="animation-delay:.2s">Photographiez le mot de l'école. Hulotte le range dans l'agenda de la famille et prévient les deux parents la veille.</p>
-<form id="f" class="up" style="animation-delay:.3s" novalidate>
+<style>
+.why{list-style:none;margin:0;padding:16px 20px;display:flex;flex-direction:column;gap:9px;text-align:left;width:100%;max-width:470px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.why li{display:flex;gap:10px;align-items:center;font-size:15px}
+.why li b{font-weight:600}.why li span{color:var(--mut)}
+.why svg{flex:none}
+.why-t{font-weight:600;font-size:15px;margin-top:4px}
+</style>
+<ul class="why up" aria-label="En laissant votre e-mail, vous obtenez" style="animation-delay:.3s">
+<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><p><b>Accès en avant-première</b>, avant la sortie publique</p></li>
+<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><p><b>Prix fondateur&nbsp;: 2,99&nbsp;€/mois</b>, bloqué à vie</p></li>
+<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8833a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg><p><b>Gratuit</b>, sans carte bancaire ni engagement</p></li>
+</ul>
+<form id="f" class="up" style="animation-delay:.35s" novalidate>
 <label for="em" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Votre adresse e-mail</label>
 <input id="em" type="email" autocomplete="email" placeholder="vous@exemple.fr">
-<button class="btn" type="submit">Je m'inscris</button>
+<button class="btn" type="submit">Réserver ma place</button>
 </form>
 <p class="msg" id="msg" aria-live="polite"></p>
 <style>
@@ -105,7 +117,7 @@ header nav a.l{color:var(--mut);text-decoration:none}
 <p class="err" id="qerr" style="margin:0;font-size:14px;color:#c0362c" aria-live="polite"></p>
 <div class="row"><button type="button" class="btn skip" id="qskip">Passer</button><button type="submit" class="btn">Envoyer mes réponses</button></div>
 </form>
-<p class="small">Gratuit et sans engagement. Un seul e-mail à la sortie, rien d'autre.</p>
+<p class="small">Gratuit. Votre e-mail sert uniquement à vous prévenir de la sortie, jamais revendu.</p>
 
 </section>
 
@@ -149,9 +161,9 @@ header nav a.l{color:var(--mut);text-decoration:none}
 .cta p{font-size:17px;max-width:34em}
 </style>
 <section class="band white"><div class="w cta">
-<h2>Soyez prévenu en premier.</h2>
-<p class="mut">Hulotte est en cours de construction. Laissez votre e-mail : on vous écrit une seule fois, le jour de la sortie.</p>
-<a class="btn" href="#top">Je m'inscris gratuitement</a>
+<h2>Réservez votre prix fondateur.</h2>
+<p class="mut">Hulotte sort bientôt. Les inscrits de la liste l'essaient en premier et gardent 2,99&nbsp;€ par mois à vie. Sans carte bancaire, sans engagement.</p>
+<a class="btn" href="#top">Réserver ma place</a>
 </div></section>
 
 <style>
@@ -163,7 +175,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-s
 <h2 style="margin-bottom:24px">Questions fréquentes</h2>
 <details open><summary>Quand l'appli sort-elle ?</summary><p>Les inscrits de la liste seront prévenus en premier, avant la sortie publique.</p></details>
 <details><summary>Ça marche avec mon agenda ?</summary><p>Hulotte a son propre agenda partagé, et pourra aussi envoyer les événements vers Google Agenda ou l'agenda de l'iPhone.</p></details>
-<details><summary>L'inscription est-elle payante ?</summary><p>Non, c'est gratuit et sans engagement. Vous recevez juste un e-mail à la sortie, et vous décidez à ce moment-là si Hulotte vous plaît.</p></details>
+<details><summary>L'inscription est-elle payante ?</summary><p>Non, c'est gratuit et sans engagement. Vous recevez un e-mail à la sortie, et vous décidez à ce moment-là si Hulotte vous plaît. Si oui, vous profitez du prix fondateur de 2,99&nbsp;€ par mois, bloqué à vie.</p></details>
 <details><summary>Que faites-vous de mon e-mail ?</summary><p>Il sert uniquement à vous prévenir de la sortie de Hulotte. Il n'est jamais revendu ni partagé.</p></details>
 </div></section>
 
