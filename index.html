@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hulotte liste d'attente</title>
+<title>Hulotte · Fini les oublis de l'école</title>
+<meta name="description" content="Une photo du mot de l'école, et les deux parents sont prévenus la veille. Rejoignez la liste d'attente, c'est gratuit.">
 <meta name="claude:search" content="Page de liste d'attente pour Hulotte, une appli familiale qui transforme les mots de l'école en rappels pour les deux parents. On y laisse son e-mail pour être prévenu de la sortie. Style sobre façon Apple : fond gris clair, grands titres, noir et blanc avec une touche d'orange.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -15,6 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#0e0e10);--card:light-dark(#fff,#1a1a1d);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#555,#a8a8ad);--line:light-dark(#e3e3e6,#2b2b30);--btn:light-dark(#111,#f2f2f2);--onbtn:light-dark(#fff,#111);--or:light-dark(#b85c1a,#f0a060)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .w{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
 h1,h2,h3{margin:0;text-wrap:balance;font-weight:600}
@@ -46,7 +48,7 @@ header nav a.l{color:var(--mut);text-decoration:none}
 </style>
 <header class="w">
 <a class="logo" href="#top"><svg class="owl" width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14V8l6 4M32 14V8l-6 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g class="eye"><circle cx="14" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="21" r="2.2" fill="currentColor"/></g><g class="eye"><circle cx="26" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="26" cy="21" r="2.2" fill="currentColor"/></g><path d="M18 29l2 3 2-3" fill="none" stroke="#e8833a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>hulotte</a>
-<nav><a class="l" href="#comment">Comment ça marche</a><a class="l" href="#faq">Questions</a><a class="btn" href="#top">Être prévenu</a></nav>
+<nav><a class="l" href="#comment">Comment ça marche</a><a class="l" href="#faq">Questions</a><a class="btn go" href="#top" data-go>Rejoindre la liste</a></nav>
 </header>
 
 <style>
@@ -58,18 +60,33 @@ header nav a.l{color:var(--mut);text-decoration:none}
 #f input{flex:1;border:0;background:none;color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;min-height:46px;border-radius:999px}
 .msg{min-height:22px;font-size:14px}.ok{color:var(--ink)}.err{color:#c0362c}
 .small{font-size:13px;color:var(--mut)}
+.go{background:#e8833a;color:#fff;font-weight:600}
+.ticks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:-6px}
+.share{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:460px}.share p{font-size:15px}
+.share[hidden]{display:none}
+.skip{background:none;color:var(--ink);border:1px solid var(--line)}
+.phone{margin-top:22px;width:min(300px,80vw);aspect-ratio:9/17;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.18)}
+.scr{height:100%;border-radius:36px;background:linear-gradient(160deg,#f6c49a,#e8833a 45%,#7a4a9e);padding:34px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;overflow:hidden}
+.scr .tm{font-size:56px;font-weight:600;letter-spacing:-.03em;line-height:1}.scr .dt{font-size:14px;opacity:.9;margin-bottom:14px}
+.nt{width:100%;background:rgba(255,255,255,.88);color:#111;border-radius:18px;padding:10px 12px;text-align:left;font-size:13px;line-height:1.35;animation:up .7s 1s cubic-bezier(.2,.7,.2,1) both}
+.nt.n2{animation-delay:1.8s}.nt b{font-size:14px}.nt p{color:#333}
+.nh{display:flex;align-items:center;gap:6px;font-size:11px;color:#666;margin-bottom:3px}.nh b{font-size:11px;font-weight:600;color:#444;flex:1}
+.ic{width:20px;height:20px;border-radius:6px;background:#111;display:grid;place-items:center}
+.stick{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;transform:translateY(140%);transition:transform .35s}
+.stick.on{transform:none}.stick .btn{width:100%;min-height:52px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(min-width:760px){.stick{display:none}}
 @media(max-width:420px){#f{flex-direction:column;border-radius:22px}#f .btn{width:100%}}
 </style>
 <section class="w hero" id="top">
 <span class="pill up"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8833a;margin-right:8px;vertical-align:1px;animation:pulse 1.8s infinite"></i>Bientôt sur iPhone et Android</span>
-<h1 class="up" style="animation-delay:.1s">Vous n'avez plus à tout retenir.</h1>
-<p class="lead mut up" style="animation-delay:.2s">Photographiez le mot de l'école. Hulotte le range dans l'agenda de la famille et prévient les deux parents la veille.</p>
-<p class="up" style="animation-delay:.25s;margin:4px 0 0;font-weight:600;font-size:17px">Laissez votre e-mail&nbsp;: on vous prévient dès que l'appli sort.</p>
+<h1 class="up" style="animation-delay:.1s">Fini le pique-nique découvert à 23&nbsp;h.</h1>
+<p class="lead mut up" style="animation-delay:.2s">Une photo du mot de l'école suffit&nbsp;: Hulotte prévient <b style="color:var(--ink);font-weight:600">les deux parents la veille</b>, avec la liste de ce qu'il faut préparer.</p>
 <form id="f" class="up" style="animation-delay:.35s" novalidate>
 <label for="em" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Votre adresse e-mail</label>
-<input id="em" type="email" autocomplete="email" placeholder="vous@exemple.fr">
-<button class="btn" type="submit">Me prévenir</button>
+<input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Votre e-mail">
+<button class="btn go" type="submit">Rejoindre la liste</button>
 </form>
+<p class="ticks up" style="animation-delay:.4s"><span>✓ Gratuit</span><span>✓ 1 seul e-mail, à la sortie</span><span>✓ Prévenu avant tout le monde</span></p>
 <p class="msg" id="msg" aria-live="polite"></p>
 <style>
 .qz{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;text-align:left;display:flex;flex-direction:column;gap:20px;animation:up .6s cubic-bezier(.2,.7,.2,1) both}
@@ -106,7 +123,15 @@ header nav a.l{color:var(--mut);text-decoration:none}
 <p class="err" id="qerr" style="margin:0;font-size:14px;color:#c0362c" aria-live="polite"></p>
 <div class="row"><button type="button" class="btn skip" id="qskip">Passer</button><button type="submit" class="btn">Envoyer mes réponses</button></div>
 </form>
-<p class="small">Gratuit. Votre e-mail sert uniquement à vous prévenir de la sortie, jamais revendu.</p>
+<div class="share" id="share" hidden><p>Faites-le savoir à l'autre parent, sinon c'est encore vous qui retiendrez tout&nbsp;😉</p><button class="btn skip" type="button" id="shbtn">Envoyer Hulotte à l'autre parent</button></div>
+<p class="small">Votre e-mail sert uniquement à vous prévenir de la sortie. Jamais revendu.</p>
+<div class="phone up" style="animation-delay:.5s" aria-label="Aperçu de l'appli Hulotte : une notification la veille au soir" role="img">
+<div class="scr"><div class="tm">21:30</div><div class="dt">mardi 9 juin</div>
+<div class="nt"><div class="nh"><span class="ic"><svg width="16" height="16" viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="21" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="26" cy="21" r="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M18 29l2 3 2-3" fill="none" stroke="#fff" stroke-width="3"/></svg></span><b>HULOTTE</b><span>maintenant</span></div>
+<b>Demain : pique-nique 🧺</b><p>Léa · sortie au parc. Prévoir le sac, la gourde et la casquette.</p></div>
+<div class="nt n2"><div class="nh"><span class="ic"><svg width="16" height="16" viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="21" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="26" cy="21" r="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M18 29l2 3 2-3" fill="none" stroke="#fff" stroke-width="3"/></svg></span><b>HULOTTE</b><span>maintenant</span></div>
+<b>Papa aussi a été prévenu ✓</b><p>Personne n'oubliera rien demain matin.</p></div>
+</div></div>
 
 </section>
 
@@ -148,11 +173,15 @@ header nav a.l{color:var(--mut);text-decoration:none}
 <style>
 .cta{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
 .cta p{font-size:17px;max-width:34em}
+.f2{display:flex;gap:6px;width:100%;max-width:470px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px}
+.f2 input{flex:1;border:0;background:none;color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;min-height:46px}
+@media(max-width:420px){.f2{flex-direction:column;border-radius:22px}.f2 .btn{width:100%}}
 </style>
 <section class="band white"><div class="w cta">
-<h2>Soyez prévenu en premier.</h2>
-<p class="mut">Hulotte sort bientôt. Laissez votre e-mail&nbsp;: on vous écrit dès que l'appli est disponible.</p>
-<a class="btn" href="#top">Être prévenu à la sortie</a>
+<h2>Plus jamais « c'était quand, déjà&nbsp;? »</h2>
+<p class="mut">Hulotte sort bientôt. Les inscrits sont prévenus avant tout le monde.</p>
+<form id="f2" class="f2" novalidate><label for="em2" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Votre adresse e-mail</label><input id="em2" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Votre e-mail"><button class="btn go" type="submit">Rejoindre la liste</button></form>
+<p class="msg" id="msg2" aria-live="polite"></p>
 </div></section>
 
 <style>
@@ -168,6 +197,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-s
 <details><summary>Que faites-vous de mon e-mail ?</summary><p>Il sert uniquement à vous prévenir de la sortie de Hulotte. Il n'est jamais revendu ni partagé.</p></details>
 </div></section>
 
+<div class="stick" id="stick"><a class="btn go" href="#top" data-go>Rejoindre la liste · gratuit</a></div>
 <footer class="w"><span>hulotte · l'agenda qui veille pour vous</span><span>© 2026 Hulotte</span></footer>
 
 <script>
@@ -175,13 +205,23 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-s
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSfrj9iBZG9mE74fyO5iUTzJaTEUEUZwJSpoAHs4_qO_xo0Ltw/formResponse';
 const send=o=>{try{const b=new URLSearchParams({'entry.725952477':o.email||'','entry.1158014525':o.q1||'','entry.1818529440':o.q2||'','entry.1796384698':o.q3||'','entry.1556369041':o.resa||''});fetch(FORM,{method:'POST',mode:'no-cors',body:b})}catch(e){}};
 const f=document.getElementById('f'),em=document.getElementById('em'),msg=document.getElementById('msg');
+const okEm=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+let joined=false;
+const showShare=()=>{document.getElementById('share').hidden=false;document.getElementById('stick').remove()};
+document.getElementById('shbtn').onclick=async()=>{const d={title:'Hulotte',text:"Regarde, une appli qui nous prévient tous les deux la veille de ce qu'il faut préparer pour l'école :",url:'https://hulotte-app.fr'};try{if(navigator.share){await navigator.share(d)}else{await navigator.clipboard.writeText(d.text+' '+d.url);document.getElementById('shbtn').textContent='Lien copié ✓'}}catch(e){}};
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{if(joined)return;e.preventDefault();document.getElementById('top').scrollIntoView({behavior:'smooth'});setTimeout(()=>em.focus({preventScroll:true}),450)}));
+const f2=document.getElementById('f2'),em2=document.getElementById('em2'),msg2=document.getElementById('msg2');
+f2.addEventListener('submit',e=>{e.preventDefault();const v=em2.value.trim();if(!okEm(v)){msg2.className='msg err';msg2.textContent='Vérifiez votre adresse e-mail.';em2.focus();return}
+send({email:v,etape:'inscription'});joined=true;f2.hidden=true;msg2.className='msg ok';msg2.textContent="C'est noté ✓ On vous prévient dès la sortie.";f.hidden=true;showShare()});
+const stick=document.getElementById('stick');
+if('IntersectionObserver' in window){new IntersectionObserver(es=>{for(const x of es)stick.classList.toggle('on',!x.isIntersecting&&x.boundingClientRect.top<0&&!joined)}).observe(f)}
 f.addEventListener('submit',e=>{
 e.preventDefault();
 const v=em.value.trim();window.__em=v;
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.className='msg err';msg.textContent='Vérifiez votre adresse e-mail.';em.focus();return;}
-send({email:v,etape:'inscription'});msg.className='msg';msg.textContent='';f.hidden=true;
+if(!okEm(v)){msg.className='msg err';msg.textContent='Vérifiez votre adresse e-mail.';em.focus();return;}
+send({email:v,etape:'inscription'});joined=true;msg.className='msg';msg.textContent='';f.hidden=true;document.querySelector('.ticks').hidden=true;f2.hidden=true;
 const qz=document.getElementById('qz');qz.hidden=false;
-const done=t=>{qz.hidden=true;msg.className='msg ok';msg.textContent=t};
+const done=t=>{qz.hidden=true;msg.className='msg ok';msg.textContent=t;showShare()};
 document.getElementById('qskip').onclick=()=>done("C'est noté. On vous prévient dès la sortie.");
 qz.onsubmit=ev=>{ev.preventDefault();if(!qz.querySelector('input:checked')){document.getElementById('qerr').textContent='Choisissez au moins une réponse, ou passez.';return}const d=new FormData(qz);send({email:v,etape:'questionnaire',q1:d.get('q1')||'',q2:d.get('q2')||'',q3:d.get('q3')||''});done('Merci pour vos réponses ! On vous prévient dès la sortie.')};
 qz.addEventListener('change',()=>{document.getElementById('qerr').textContent=''});
